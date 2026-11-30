@@ -150,7 +150,7 @@
 	<select id="getIndicator" resultType="ResultMapDTO">
 		select 
 			crmp_llave as key
-			,ccue_llave as account
+			,'${accountId}' as account
 			,ccue_nombre as accountName
 			,ccue_codigo as accountCode
 			,cptm_llave as timeFrame
@@ -217,6 +217,33 @@
 	</select>
 	
 	
+	<select id="getByTimeFrameRange" resultType="ResultMapDTO">
+		select
+			rmp.crmp_llave as key
+			,rmp.crmp_cuenta as account
+			,cue.ccue_nombre as accountName
+			,cue.ccue_codigo as accountCode
+			,rmp.crmp_periodo as timeFrame
+			,ptm.cptm_codigo as timeFrameName
+			,ptm.nptm_nivel as level
+			,rmp.nrmp_cantidad as quantity
+			,rmp.mrmp_saldoanterior as lastBalance
+			,rmp.mrmp_saldosiguiente as nextBalance
+			,rmp.mrmp_positivo as positive
+			,rmp.mrmp_negativo as negative
+			,rmp.mrmp_valor as value
+			,rmp.crmp_estado as state
+		from account.maparesultados_rmp rmp
+			inner join account.periodotiempo_ptm ptm on (ptm.cptm_llave = rmp.crmp_periodo)
+			inner join account.cuenta_cue cue on (cue.ccue_llave = rmp.crmp_cuenta)
+		where ptm.nptm_nivel = #{level}
+			and ptm.dptm_fechainicio <![CDATA[ >= ]]> #{startDate}
+			and ptm.dptm_fechafin <![CDATA[ <= ]]> #{endDate}
+			and rmp.crmp_cuenta = #{accountId}
+			and rmp.crmp_estado = 'A'
+		order by ptm.dptm_fechainicio, cue.ccue_wbs
+	</select>
+
 	<select id="selectTimeFrameLevel" resultType="TimeFrameDTO">
 		select ${level} as key
 			,(select min(dptm_fechainicio) from account.periodotiempo_ptm where nptm_nivel = ${level}) as startDate

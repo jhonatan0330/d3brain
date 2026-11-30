@@ -22,6 +22,7 @@ public class AccountRecordDTO extends SharedDataObject {
 	private BigDecimal negative;
 	private BigDecimal value;
 	private String mainDocument;
+	private String mainDocumentName;
 	private String accountLink;
 	private String type;
 
@@ -111,6 +112,14 @@ public class AccountRecordDTO extends SharedDataObject {
 
 	public void setMainDocument(String mainDocument) {
 		this.mainDocument = mainDocument;
+	}
+
+	public String getMainDocumentName() {
+		return mainDocumentName;
+	}
+
+	public void setMainDocumentName(String mainDocumentName) {
+		this.mainDocumentName = mainDocumentName;
 	}
 
 	public String getAccountLink() {

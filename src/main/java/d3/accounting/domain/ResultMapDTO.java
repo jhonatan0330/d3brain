@@ -13,6 +13,7 @@ public class ResultMapDTO extends SharedDataObject {
 	private String accountCode;
 	private String timeFrame;
 	private String timeFrameName;
+	private Integer level;
 	private Integer quantity;
 	private BigDecimal lastBalance;
 	private BigDecimal nextBalance;
@@ -59,6 +60,14 @@ public class ResultMapDTO extends SharedDataObject {
 
 	public void setTimeFrameName(String timeFrameName) {
 		this.timeFrameName = timeFrameName;
+	}
+
+	public Integer getLevel() {
+		return level;
+	}
+
+	public void setLevel(Integer level) {
+		this.level = level;
 	}
 
 	public Integer getQuantity() {

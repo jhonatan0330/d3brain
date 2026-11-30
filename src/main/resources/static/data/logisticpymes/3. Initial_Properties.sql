@@ -696,4 +696,6 @@ INSERT INTO propiedadvalordefinido_pvdp (cpvd_llave, cpvd_origen, cpvd_nombre, c
 
 INSERT INTO propiedadvalordefinido_pvdp (cpvd_llave, cpvd_origen, cpvd_nombre, cpvd_codigo, cpvd_grupo) 
 	VALUES('PROP_321' , 'I', 'PLANTILLAS QUE PUEDEN ALIMENTAR EL INDICADOR', 'INDICADOR_TEMPLATE_ACTION', 'REQUISITO');
-	
+
+INSERT INTO propiedadvalordefinido_pvdp (cpvd_llave, cpvd_origen, cpvd_nombre, cpvd_codigo, cpvd_grupo, bpvd_textoculto) 
+	VALUES('PROP_322' , 'I', 'PERIODO INICIAL', 'INDICADOR_TIME', 'REQUISITO', true);

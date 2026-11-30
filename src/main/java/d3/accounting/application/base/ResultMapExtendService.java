@@ -1,6 +1,8 @@
 package d3.accounting.application.base;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -117,6 +119,32 @@ public class ResultMapExtendService {
 	public ResultMapDTO getIndicator(String accountId, String timeFrameId) throws ServerException {
 		try {
 			return mapper.getIndicator(accountId, timeFrameId);
+		} catch (BindingException ex) {
+			throw new ServerException(ex.getMessage());
+		} catch (Exception e) {
+			throw new ServerException(e.getCause().getMessage());
+		}
+	}
+
+	public List<ResultMapDTO> getByTimeFrameRange(String accountId, LocalDate startDate, LocalDate endDate,
+			Integer level) throws ServerException {
+		if (accountId == null || accountId.trim().isEmpty())
+			throw new ServerException("La cuenta es obligatoria");
+		if (startDate == null || endDate == null)
+			throw new ServerException("El rango de fechas es obligatorio");
+		if (level == null)
+			throw new ServerException("El nivel de periodo es obligatorio");
+		if (level < 0 || level > 3)
+			throw new ServerException("El nivel de periodo debe estar entre 0 y 3");
+		if (startDate.isAfter(endDate))
+			throw new ServerException("La fecha de inicio no puede ser mayor a la fecha de fin");
+
+		ZoneId zone = ZoneId.systemDefault();
+		Date from = Date.from(startDate.atStartOfDay(zone).toInstant());
+		Date to = Date.from(endDate.plusDays(1).atStartOfDay(zone).toInstant());
+
+		try {
+			return mapper.getByTimeFrameRange(accountId, from, to, level);
 		} catch (BindingException ex) {
 			throw new ServerException(ex.getMessage());
 		} catch (Exception e) {

@@ -1,9 +1,11 @@
 package d3.accounting;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +28,10 @@ import d3.accounting.application.VoucherDeleteService;
 import d3.accounting.application.VoucherGetService;
 import d3.accounting.application.VoucherRangeService;
 import d3.accounting.application.VoucherReCreateService;
+import d3.accounting.application.base.AccountRecordService;
 import d3.accounting.application.base.ResultMapExtendService;
 import d3.accounting.domain.AccountDTO;
+import d3.accounting.domain.AccountRecordDTO;
 import d3.accounting.domain.CatalogDTO;
 import d3.accounting.domain.IndicatorDTO;
 import d3.accounting.domain.ResultMapDTO;
@@ -58,6 +62,7 @@ public class AccountingController {
 	private final StackAccountProccessService accountService;
 	private final IndicatorCreateService indicatorService;
 	private final ResultMapExtendService resultMapExtendService;
+	private final AccountRecordService accountRecordService;
 
 	public AccountingController(@Lazy VoucherCreateService createService, @Lazy VoucherDeleteService deleteService,
 			@Lazy VoucherGetService getVoucherService, @Lazy VoucherReCreateService recreateService,
@@ -65,7 +70,7 @@ public class AccountingController {
 			@Lazy PlanGetAccountService getAccountService, @Lazy PlanGetBalanceService getBalanceService,
 			@Lazy ApiAuthorizeService apiAuthorizeService, @Lazy ApiAccountVoucherService voucherService,
 			@Lazy StackAccountProccessService accountService, @Lazy IndicatorCreateService indicatorService,
-			@Lazy ResultMapExtendService resultMapExtendService) {
+			@Lazy ResultMapExtendService resultMapExtendService, @Lazy AccountRecordService accountRecordService) {
 		this.createService = createService;
 		this.deleteService = deleteService;
 		this.getVoucherService = getVoucherService;
@@ -79,6 +84,7 @@ public class AccountingController {
 		this.accountService = accountService;
 		this.indicatorService = indicatorService;
 		this.resultMapExtendService = resultMapExtendService;
+		this.accountRecordService = accountRecordService;
 	}
 
 	// ==================== VOUCHER ENDPOINTS ====================
@@ -131,6 +137,14 @@ public class AccountingController {
 		return getBalanceService.getBalance(pCatalog);
 	}
 
+	@GetMapping("/plan/result-map/{accountId}")
+	public List<ResultMapDTO> getResultMapByRange(@PathVariable(name = "accountId") String pAccountId,
+			@RequestParam(name = "startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate pStartDate,
+			@RequestParam(name = "endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate pEndDate,
+			@RequestParam(name = "level") Integer pLevel) throws ServerException {
+		return resultMapExtendService.getByTimeFrameRange(pAccountId, pStartDate, pEndDate, pLevel);
+	}
+
 	@GetMapping("/plan/account/{catalog}")
 	public List<AccountDTO> getAccount(@PathVariable(name = "catalog") String pCatalog,
 			@RequestParam(name = "filter", required = false) String pFilter) throws ServerException {
@@ -165,17 +179,17 @@ public class AccountingController {
 			@PathVariable(name = "time") String pTime) throws ServerException {
 		return resultMapExtendService.getIndicator(pKey, pTime);
 	}
+
+	@GetMapping("/indicators/{key}/table/{time}")
+	public List<AccountRecordDTO> getIndicatorTable(@PathVariable(name = "key") String pKey,
+			@PathVariable(name = "time") String pTime) throws ServerException {
+		return accountRecordService.getByIndicatorAndPeriod(pKey, pTime);
+	}
+
 	/*
 	@GetMapping("/indicators/{key}")
 	public IndicatorDTO getIndicator(@PathVariable(name = "key") String pKey) throws ServerException {
 		return indicatorService.getById(pKey);
-	}
-
-	
-
-	@GetMapping("/indicators/{key}/table")
-	public List<ResultMapDTO> getIndicatorTable(@PathVariable(name = "key") String pKey) throws ServerException {
-		return indicatorService.getTabla(pKey);
 	}*/
 
 	// ==================== API ENDPOINTS (antes api_account) ====================

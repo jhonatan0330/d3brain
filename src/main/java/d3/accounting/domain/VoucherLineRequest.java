@@ -12,6 +12,7 @@ public class VoucherLineRequest {
 	private String type;
 	private String accountLink;
 	private String mainDocument;
+	private String mainDocumentName;
 	private ArrayList<VoucherLineDimensionRequest> references;
 
 	public String getAccount() {
@@ -68,6 +69,14 @@ public class VoucherLineRequest {
 
 	public void setDocumentMain(String mainDocument) {
 		this.mainDocument = mainDocument;
+	}
+
+	public String getMainDocumentName() {
+		return mainDocumentName;
+	}
+
+	public void setMainDocumentName(String mainDocumentName) {
+		this.mainDocumentName = mainDocumentName;
 	}
 
 	public String getAccountLink() {

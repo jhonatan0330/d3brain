@@ -17,6 +17,7 @@
 			,mreg_negativo as negative
 			,mreg_valor as value
 			,creg_expediente as mainDocument
+			,creg_expedientenombre as mainDocumentName
 			,creg_vinculocuenta as accountLink
 			,creg_tipo as type
 			,creg_estado as state
@@ -35,6 +36,7 @@
 <if test="negative!=null">		and mreg_negativo = #{negative}</if>
 <if test="value!=null">		and mreg_valor = #{value}</if>
 <if test="mainDocument!=null">		and creg_expediente = #{mainDocument}</if>
+<if test="mainDocumentName!=null">		and creg_expedientenombre = #{mainDocumentName}</if>
 <if test="accountLink!=null">		and creg_vinculocuenta = #{accountLink}</if>
 <if test="type!=null">		and creg_tipo = #{type}</if>
 
@@ -78,6 +80,7 @@
 		<if test="negative!=null">,mreg_negativo</if>
 		<if test="value!=null">,mreg_valor</if>
 		<if test="mainDocument!=null">,creg_expediente</if>
+		<if test="mainDocumentName!=null">,creg_expedientenombre</if>
 		<if test="accountLink!=null">,creg_vinculocuenta</if>
 		<if test="type!=null">,creg_tipo</if>
 		<if test="state!=null">,creg_estado</if>
@@ -90,6 +93,7 @@
 		<if test="negative!=null">,#{negative}</if>
 		<if test="value!=null">,#{value}</if>
 		<if test="mainDocument!=null">,#{mainDocument}</if>
+		<if test="mainDocumentName!=null">,#{mainDocumentName}</if>
 		<if test="accountLink!=null">,#{accountLink}</if>
 		<if test="type!=null">,#{type}</if>
 		<if test="state!=null">,#{state}</if>
@@ -107,6 +111,7 @@
 		mreg_negativo = #{negative},
 		mreg_valor = #{value},
 		creg_expediente = #{mainDocument},
+		creg_expedientenombre = #{mainDocumentName},
 		creg_vinculocuenta = #{accountLink},
 		creg_tipo = #{type},
 		creg_estado =#{state}

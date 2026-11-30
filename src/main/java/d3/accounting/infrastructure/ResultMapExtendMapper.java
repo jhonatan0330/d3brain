@@ -36,4 +36,7 @@ public interface ResultMapExtendMapper {
 	
 	ResultMapDTO getIndicator(@Param("accountId") String accountId, @Param("timeFrameId") String timeFrameId);
 
+	List<ResultMapDTO> getByTimeFrameRange(@Param("accountId") String accountId, @Param("startDate") Date startDate,
+			@Param("endDate") Date endDate, @Param("level") int level);
+
 }

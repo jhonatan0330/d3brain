@@ -75,6 +75,7 @@ public class ApiAccountVoucherService {
 			line.setNote(accountRecordDTO.getNote());
 			line.setType(accountRecordDTO.getType());
 			line.setMainDocument(accountRecordDTO.getMainDocument());
+			line.setMainDocumentName(accountRecordDTO.getMainDocumentName());
 			line.setAccountLink(accountRecordDTO.getAccountLink());
 
 			VoucherLine _line = new VoucherLine();
