@@ -10,4 +10,6 @@ public interface StackVoucherExtendMapper {
 
 	List<StackVoucherDTO> stackAvailable();
 
+	int countStackAvailable();
+
 }

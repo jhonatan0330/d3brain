@@ -1,6 +1,5 @@
 package d3.webservice.application;
 
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
@@ -9,6 +8,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import d3.document.application.DocumentoTransaccionSvc;
+import d3.multitenancy.application.TenantContext;
+import d3.multitenancy.application.TenantPendingWorkRegistry;
 import d3.shared.application.BasicSvc;
 import d3.shared.domain.ServerException;
 import d3.shared.domain.SharedConstants;
@@ -24,13 +25,16 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 	private final WebServiceEjecucionMapper webServiceEjecucionMapper;
 	private final WebServiceExecuteAPI executeAPIFunction;
 	private final WebServiceSvc webServiceSvc;
+	private final TenantPendingWorkRegistry pendingWorkRegistry;
 
 	public WebServiceEjecucionSvc(
 			@Lazy WebServiceEjecucionMapper webServiceEjecucionMapper, 
-			@Lazy WebServiceExecuteAPI executeAPIFunction, @Lazy WebServiceSvc webServiceSvc) {
+			@Lazy WebServiceExecuteAPI executeAPIFunction, @Lazy WebServiceSvc webServiceSvc,
+			@Lazy TenantPendingWorkRegistry pendingWorkRegistry) {
 		this.webServiceEjecucionMapper = webServiceEjecucionMapper;
 		this.executeAPIFunction = executeAPIFunction;
 		this.webServiceSvc = webServiceSvc;
+		this.pendingWorkRegistry = pendingWorkRegistry;
 	}
 
 	@Override
@@ -65,17 +69,53 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 	@Override
 	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
 	public WebServiceEjecucionDTO guardar(WebServiceEjecucionDTO dto) throws ServerException {
-		return super.guardar(dto);
+		WebServiceEjecucionDTO saved = super.guardar(dto);
+		markApiPendingIfEligible(saved);
+		return saved;
 	}
 
-	public String apiToTransaction() {
+	@Override
+	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+	public WebServiceEjecucionDTO save(WebServiceEjecucionDTO dto) throws ServerException {
+		WebServiceEjecucionDTO saved = super.save(dto);
+		markApiPendingIfEligible(saved);
+		return saved;
+	}
+
+	@Override
+	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+	public WebServiceEjecucionDTO saveSimple(WebServiceEjecucionDTO dto) throws ServerException {
+		WebServiceEjecucionDTO saved = super.saveSimple(dto);
+		markApiPendingIfEligible(saved);
+		return saved;
+	}
+
+	private void markApiPendingIfEligible(WebServiceEjecucionDTO dto) {
+		if (dto == null || pendingWorkRegistry == null)
+			return;
+		if (dto.getFechaEjecucion() != null)
+			return;
+		if (dto.getSincrona() == null)
+			return;
+		if (dto.getEstado() != null && !SharedConstants.STATE_ACTIVE.equals(dto.getEstado()))
+			return;
+		pendingWorkRegistry.markApiPending(TenantContext.getCurrentTenant());
+	}
+
+	public boolean hasPendingTransactions() {
+		try {
+			return webServiceEjecucionMapper.countApisTransaccion() > 0;
+		} catch (Exception e) {
+			System.err.println("Error verificando APIs pendientes: " + e.getMessage());
+			return true;
+		}
+	}
+
+	public int apiToTransaction() {
 		List<WebServiceEjecucionDTO> tareasPendientes = webServiceEjecucionMapper.apisTransaccion();
 
 		if (tareasPendientes == null || tareasPendientes.isEmpty())
-			return "*******APIS ASYNC (0) ****" + new Date().toString();
-		int ok = 0;
-		int fallidos = 0;
-		StringBuilder errores = new StringBuilder();
+			return 0;
 		for (WebServiceEjecucionDTO iMessage : tareasPendientes) {
 			try {
 				if (iMessage.getSincrona().compareTo(DocumentoTransaccionSvc.API_PREPARE_ASYNC) == 0) {
@@ -87,22 +127,11 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 								+ " no se encuentra en la BD. Ejecucion " + iMessage.getLlaveTabla());
 					executeAPIFunction.executeApi(service, iMessage, null, null, null);
 				}
-				ok++;
 			} catch (Exception e) {
-				fallidos++;
 				System.err.println("Error ejecutando API " + iMessage.getLlaveTabla() + ": " + e.getMessage());
-				if (errores.length() < 2000) {
-					if (errores.length() > 0)
-						errores.append(" | ");
-					errores.append(iMessage.getLlaveTabla()).append(": ").append(e.getMessage());
-				}
 			}
 		}
-		String resumen = "*******APIS ASYNC (total=" + tareasPendientes.size() + " ok=" + ok + " fallidos=" + fallidos
-				+ ") ****" + new Date().toString();
-		if (errores.length() > 0)
-			resumen = resumen + " Errores: " + errores;
-		return resumen;
+		return tareasPendientes.size();
 	}
 
 	public WebServiceEjecucionDTO getServiceVoucherActive(String pServiceId, String pDocumentId)

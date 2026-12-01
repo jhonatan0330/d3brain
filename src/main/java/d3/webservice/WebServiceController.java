@@ -30,7 +30,7 @@ public class WebServiceController {
 
 	@GetMapping(value = "/ping_api")
 	public String sendApi() {
-		return apiService.apiToTransaction();
+		return "*******APIS ASYNC (" + apiService.apiToTransaction() + ") ****" + new Date().toString();
 	}
 
 }

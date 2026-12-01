@@ -26,10 +26,19 @@ public class StackAccountProccessService {
 		this.calculateService = calculateService;
 	}
 
-	public String call() throws ServerException {
+	public boolean hasPendingStack() {
+		try {
+			return stackMapper.countStackAvailable() > 0;
+		} catch (Exception e) {
+			System.err.println("Error verificando acumuladores pendientes: " + e.getMessage());
+			return true;
+		}
+	}
+
+	public int call() throws ServerException {
 		List<StackVoucherDTO> stack = stackMapper.stackAvailable();
 		if (stack == null || stack.size() <= 0)
-			return "0";
+			return 0;
 		for (StackVoucherDTO stackVoucherDTO : stack) {
 			stackVoucherDTO.setState(SharedConstants.STATE_COMPLETE);
 			stackVoucherDTO.setExecutionDate(new Date());
@@ -40,7 +49,7 @@ public class StackAccountProccessService {
 			stackVoucherDTO.setFinishDate(new Date());
 			stackBasicMapper.update(stackVoucherDTO);
 		}
-		return String.valueOf(stack.size());
+		return stack.size();
 	}
 
 }

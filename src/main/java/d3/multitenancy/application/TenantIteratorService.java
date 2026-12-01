@@ -89,6 +89,37 @@ public class TenantIteratorService {
 				+ " visitados=" + visitados.size() + " ***" + new Date());
 	}
 
+	public void executeForTenants(java.util.Collection<String> tenantIds, TenantTask task) {
+		if (tenantIds == null || tenantIds.isEmpty()) {
+			return;
+		}
+		for (String tenant : tenantIds) {
+			String tenantId = normalizarTenant(tenant);
+			if (tenantId.isEmpty()) {
+				continue;
+			}
+			try {
+				TenantContext.setCurrentTenant(tenantId);
+				task.execute(tenantId);
+			} catch (Exception e) {
+				System.err.println("Error en " + describirTenant(tenantId) + ": " + e.getMessage());
+			} finally {
+				TenantContext.clear();
+			}
+		}
+	}
+
+	public java.util.Set<String> getRegisteredTenantsForScan() {
+		java.util.Set<String> tenants = new java.util.LinkedHashSet<>();
+		for (String tenant : tenantRegistry.getRegisteredTenants()) {
+			String normalizado = normalizarTenant(tenant);
+			if (!normalizado.isEmpty()) {
+				tenants.add(normalizado);
+			}
+		}
+		return tenants;
+	}
+
 	private void encolarHijos(String tenantId, Deque<String> pendientes, Set<String> visitados) {
 		for (TenantDTO hijo : listarHijos()) {
 			String composite = tenantId.equals("default") ? hijo.getKey() : tenantId + "/" + hijo.getKey();

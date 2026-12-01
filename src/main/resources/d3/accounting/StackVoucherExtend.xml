@@ -14,5 +14,14 @@
 		where cstk_estado = 'A' 
 		order by dstk_creacionfecha limit 50;
 	</select>
+
+	<select id="countStackAvailable" resultType="int">
+		select count(*) from (
+			select 1
+			from account.pila_stk
+			where cstk_estado = 'A'
+			limit 1
+		) pending
+	</select>
 	
 </mapper>

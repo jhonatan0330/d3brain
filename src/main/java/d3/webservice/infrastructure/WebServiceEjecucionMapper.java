@@ -11,4 +11,6 @@ import d3.webservice.domain.WebServiceEjecucionFilterDTO;
 public interface WebServiceEjecucionMapper extends IBasicMapper<WebServiceEjecucionDTO, WebServiceEjecucionFilterDTO> {
 
 	List<WebServiceEjecucionDTO> apisTransaccion();
+
+	int countApisTransaccion();
 }

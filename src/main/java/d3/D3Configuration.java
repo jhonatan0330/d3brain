@@ -1,6 +1,7 @@
 package d3;
 
 import java.util.Date;
+import java.util.List;
 
 import javax.sql.DataSource;
 
@@ -27,6 +28,7 @@ import d3.accounting.application.StackAccountProccessService;
 import d3.authentication.application.UsuarioSesionSvc;
 import d3.authentication.infrastructure.SessionFilter;
 import d3.multitenancy.application.TenantIteratorService;
+import d3.multitenancy.application.TenantPendingWorkRegistry;
 import d3.process.application.ProcesoTransicionAutomaticaSvc;
 import d3.report.ReporteServlet;
 import d3.report.application.ReporteBaseSvc;
@@ -36,6 +38,7 @@ import d3.shared.application.SharedTokenService;
 import d3.usage.application.ConsumoUnidadProcesoService;
 import d3.webservice.application.MailReleaseMessageQueueService;
 import d3.webservice.application.WebServiceEjecucionSvc;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServlet;
 
 @Configuration
@@ -56,6 +59,7 @@ public class D3Configuration {
 	private final SharedTokenService sharedTokenService;
 
 	private final TenantIteratorService tenantIteratorService;
+	private final TenantPendingWorkRegistry pendingWorkRegistry;
 	private final AutowireCapableBeanFactory beanFactory;
 
 	private final ConsumoUnidadProcesoService consumoProcesoService;
@@ -63,7 +67,8 @@ public class D3Configuration {
 
 	public D3Configuration(@Lazy MailReleaseMessageQueueService mail, @Lazy ProcesoTransicionAutomaticaSvc auto,
 			@Lazy WebServiceEjecucionSvc apis, @Lazy ReporteBaseSvc report, @Lazy StackAccountProccessService stack,
-			Environment env, @Lazy TenantIteratorService tenantIteratorService, AutowireCapableBeanFactory beanFactory,
+			Environment env, @Lazy TenantIteratorService tenantIteratorService,
+			@Lazy TenantPendingWorkRegistry pendingWorkRegistry, AutowireCapableBeanFactory beanFactory,
 			@Lazy ConsumoUnidadProcesoService consumoProcesoService, SharedTokenService sharedTokenService,
 			@Lazy UsuarioSesionSvc autenticacionService) {
 		this.releaseQueueService = mail;
@@ -73,10 +78,44 @@ public class D3Configuration {
 		this.accountService = stack;
 		this.env = env;
 		this.tenantIteratorService = tenantIteratorService;
+		this.pendingWorkRegistry = pendingWorkRegistry;
 		this.beanFactory = beanFactory;
 		this.consumoProcesoService = consumoProcesoService;
 		this.sharedTokenService = sharedTokenService;
 		this.autenticacionService = autenticacionService;
+	}
+
+	@PostConstruct
+	public void initPendingWorkRegistry() {
+		long start = System.currentTimeMillis();
+		System.out.println("******* [CRON-PENDING-INIT] inicio validacion BD ***" + new Date());
+		if ("true".equals(env.getProperty("cron.api"))) {
+			tenantIteratorService.executeForAllTenants(tenantId -> {
+				try {
+					if (apiService.hasPendingTransactions())
+						pendingWorkRegistry.markApiPending(tenantId);
+				} catch (Exception e) {
+					System.err.println("[CRON-PENDING-INIT] Error verificando APIs pendientes en tenant=" + tenantId + ": "
+							+ e.getMessage());
+					pendingWorkRegistry.markApiPending(tenantId);
+				}
+			});
+		}
+		if ("true".equals(env.getProperty("cron.account"))) {
+			tenantIteratorService.executeForAllTenants(tenantId -> {
+				try {
+					if (accountService.hasPendingStack())
+						pendingWorkRegistry.markAccountPending(tenantId);
+				} catch (Exception e) {
+					System.err.println("[CRON-PENDING-INIT] Error verificando acumuladores pendientes en tenant=" + tenantId
+							+ ": " + e.getMessage());
+					pendingWorkRegistry.markAccountPending(tenantId);
+				}
+			});
+		}
+		System.out.println("******* [CRON-PENDING-INIT] fin duracionMs=" + (System.currentTimeMillis() - start)
+				+ " apiPending=" + pendingWorkRegistry.hasApiPending() + " accountPending="
+				+ pendingWorkRegistry.hasAccountPending() + " ***" + new Date());
 	}
 
 	@Bean(name = "sqlSessionFactory")
@@ -129,42 +168,59 @@ public class D3Configuration {
 
 	}
 
-	String executeAPITask;
-
 	@Scheduled(fixedDelayString = "${cron.fixedDelayApi}")
 	public void sendAPI() {
-		if (!"true".equals(env.getProperty("cron.api")))
+		if (!"true".equals(env.getProperty("cron.api")) || !pendingWorkRegistry.hasApiPending())
 			return;
-		tenantIteratorService.executeForAllTenants(tenantId -> {
+		long start = System.currentTimeMillis();
+		List<String> tenants = pendingWorkRegistry.drainApiPending();
+		System.out.println("******* [CRON-API] inicio tenants=" + tenants.size() + " ***" + new Date());
+		tenantIteratorService.executeForTenants(tenants, tenantId -> {
 			try {
 				String token = autenticacionService.generateAdministratorToken().getLlaveTabla();
 				SessionContext.setCurrent(autenticacionService.getUserToken(token));
-
-				System.out.println("******* APIS tenant=" + tenantId + " (" + apiService.apiToTransaction() + ") ***"
-						+ new Date());
+				int pending = apiService.apiToTransaction();
+				System.out.println("******* [CRON-API] tenant=" + tenantId + " pending=" + pending + " ***" + new Date());
+				if (pending > 0)
+					pendingWorkRegistry.markApiPending(tenantId);
+			} catch (Exception e) {
+				pendingWorkRegistry.markApiPending(tenantId);
+				throw e;
 			} finally {
 				SessionContext.clear();
 			}
 		});
+		System.out.println("******* [CRON-API] fin duracionMs=" + (System.currentTimeMillis() - start) + " ***" + new Date());
 
 	}
 
 	@Scheduled(fixedDelayString = "${cron.fixedDelayAccount}")
 	public void sendAccount() {
-		if (!"true".equals(env.getProperty("cron.account")))
+		if (!"true".equals(env.getProperty("cron.account")) || !pendingWorkRegistry.hasAccountPending())
 			return;
-		tenantIteratorService.executeForAllTenants(tenantId -> {
+		long start = System.currentTimeMillis();
+		List<String> tenants = pendingWorkRegistry.drainAccountPending();
+		System.out.println("******* [CRON-ACCOUNT] inicio tenants=" + tenants.size() + " ***" + new Date());
+		tenantIteratorService.executeForTenants(tenants, tenantId -> {
 			try {
 				String token = autenticacionService.generateAdministratorToken().getLlaveTabla();
 				SessionContext.setCurrent(autenticacionService.getUserToken(token));
-				System.out.println("******* ACUMULADOR tenant=" + tenantId + " (" + accountService.call() + ") ***"
-						+ new Date());
+				int pending = accountService.call();
+				System.out.println("******* [CRON-ACCOUNT] tenant=" + tenantId + " pending=" + pending + " ***" + new Date());
+				if (pending > 0)
+					pendingWorkRegistry.markAccountPending(tenantId);
+			} catch (Exception e) {
+				pendingWorkRegistry.markAccountPending(tenantId);
+				throw e;
 			} finally {
 				SessionContext.clear();
 			}
 		});
+		System.out.println("******* [CRON-ACCOUNT] fin duracionMs=" + (System.currentTimeMillis() - start) + " ***" + new Date());
 
 	}
+
+
 
 	@Scheduled(cron = "${cron.cronHistorico}")
 	public void sendHistorico() {

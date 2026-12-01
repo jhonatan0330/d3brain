@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import d3.accounting.domain.StackVoucherDTO;
 import d3.accounting.domain.StackVoucherFilterDTO;
 import d3.accounting.infrastructure.StackVoucherMapper;
+import d3.multitenancy.application.TenantContext;
+import d3.multitenancy.application.TenantPendingWorkRegistry;
 import d3.shared.domain.SharedConstants;
 import d3.shared.domain.ServerException;
 import org.springframework.context.annotation.Lazy;
@@ -17,9 +19,12 @@ import org.springframework.context.annotation.Lazy;
 public class StackVoucherService {
 
 	private final StackVoucherMapper mapper;
+	private final TenantPendingWorkRegistry pendingWorkRegistry;
 
-	public StackVoucherService(@Lazy StackVoucherMapper mapper) {
+	public StackVoucherService(@Lazy StackVoucherMapper mapper,
+			@Lazy TenantPendingWorkRegistry pendingWorkRegistry) {
 		this.mapper = mapper;
+		this.pendingWorkRegistry = pendingWorkRegistry;
 	}
 
 	public StackVoucherDTO getById(String id) throws ServerException {
@@ -68,6 +73,9 @@ public class StackVoucherService {
 		dto.setKey(UUID.randomUUID().toString().replaceAll("-", ""));
 		try {
 			mapper.insert(dto);
+			if (pendingWorkRegistry != null && (dto.getState() == null || SharedConstants.STATE_ACTIVE.equals(dto.getState()))) {
+				pendingWorkRegistry.markAccountPending(TenantContext.getCurrentTenant());
+			}
 		} catch (BindingException ex) {
 			throw new ServerException(ex.getMessage());
 		} catch (Exception e) {
