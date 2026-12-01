@@ -10,4 +10,7 @@ import d3.shared.domain.BasicNodoDTO;
 @Alias("WebServiceDTO")
 public class WebServiceDTO extends BasicNodoDTO {
 
+	public static final String TIPO_API = "A";
+	public static final String TIPO_MENSAJE = "M";
+
 }

@@ -122,6 +122,14 @@ public class DocumentoPlantillaSvc extends BasicSvc<DocumentoPlantillaDTO, Docum
 			}
 			throw new ServerException(mensaje);
 		}
+		List<PropiedadDTO> pPropiedades = configuracionSvc.obtenerPropiedadesRelacionadasPlantilla(dto.getLlaveTabla());
+		if (pPropiedades != null && !pPropiedades.isEmpty()) {
+			String mensaje = "La plantilla se esta usando en las siguientes propiedades : \n";
+			for (PropiedadDTO iPropiedad : pPropiedades) {
+				mensaje = mensaje + configuracionSvc.describirPropiedadRelacionada(iPropiedad) + "\n";
+			}
+			throw new ServerException(mensaje);
+		}
 		RolAccesoFilterDTO rolFilter = new RolAccesoFilterDTO();
 		rolFilter.setPlantilla(dto.getLlaveTabla());
 		rolFilter.setEstado(SharedConstants.STATE_ACTIVE);

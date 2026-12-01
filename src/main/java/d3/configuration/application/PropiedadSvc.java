@@ -597,6 +597,32 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 		return propiedades != null && !propiedades.isEmpty();
 	}
 
+	public List<PropiedadDTO> obtenerPropiedadesRelacionadasPlantilla(String plantilla) throws ServerException {
+		if (plantilla == null)
+			return new ArrayList<PropiedadDTO>();
+		PropiedadFilterDTO filtro = new PropiedadFilterDTO();
+		filtro.setEstado(SharedConstants.STATE_ACTIVE);
+		filtro.setValor(plantilla);
+		filtro.setPaginacionRegistroFinal(5000);
+		List<PropiedadDTO> propiedades = listarConsulta(filtro);
+		return (propiedades == null) ? new ArrayList<PropiedadDTO>() : propiedades;
+	}
+
+	public String describirPropiedadRelacionada(PropiedadDTO propiedad) throws ServerException {
+		if (propiedad == null)
+			return "";
+		String descripcion = "Propiedad: " + propiedad.getNombre();
+		if (propiedad.getKey() != null)
+			descripcion = descripcion + " (" + propiedad.getKey() + ")";
+		if (propiedad.getTipo() == null || propiedad.getCampo() == null)
+			return descripcion;
+		if (propiedad.getTipo().compareTo(PropiedadValorDefinidoDTO.PLANTILLA) == 0
+				|| propiedad.getTipo().compareTo(PropiedadValorDefinidoDTO.CAMPO) == 0
+				|| propiedad.getTipo().compareTo(PropiedadValorDefinidoDTO.REPORTE) == 0)
+			return descripcion + getLocationError(propiedad.getTipo(), propiedad.getCampo());
+		return descripcion + " " + ubicarPropiedad(propiedad);
+	}
+
 	private boolean identificadorCampo(PropiedadDTO dto) throws ServerException {
 		DocumentoPlantillaCaracteristicaDTO campo = null;
 		if (dto.getValor().compareTo("*") == 0) {// Si viene en cero se crea el campo

@@ -11,6 +11,7 @@
 			,cwbs_codigo as  codigo
 			,cwbs_proceso as  nodoSuperior
 			,cwbs_estado as estado
+			,cwbs_tipo as tipo
 		from webservice_wbsp a
 	</sql>
 
@@ -30,6 +31,9 @@
 			</if>
 			<if test="nodoSuperior!=null">
 				and cwbs_proceso = #{nodoSuperior}
+			</if>
+			<if test="tipo!=null">
+				and cwbs_tipo = #{tipo}
 			</if>
 			<if test="filtroParametro!=null">
 				and (upper(cwbs_nombre) like upper('%' || #{filtroParametro} || '%') or cwbs_codigo =  #{filtroParametro})
@@ -84,6 +88,9 @@
 		<if test="estado!=null">
 			,cwbs_estado
 		</if>
+		<if test="tipo!=null">
+			,cwbs_tipo
+		</if>
 		) values (
 			#{llaveTabla}
 		<if test="nombre!=null">
@@ -98,6 +105,9 @@
 		<if test="estado!=null">
 			,#{estado}
 		</if>
+		<if test="tipo!=null">
+			,#{tipo}
+		</if>
 		)
 	</select>
 
@@ -108,6 +118,9 @@
 				cwbs_codigo = #{codigo},
 				cwbs_proceso = #{nodoSuperior},
 				cwbs_estado =#{estado}
+			<if test="tipo!=null">
+				,cwbs_tipo = #{tipo}
+			</if>
 		<include refid="whereWebServicePrimaryKeyFragment" />
 	</select>
 	

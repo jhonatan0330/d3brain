@@ -45,6 +45,7 @@ public class WebServiceCopyAPI {
 		newAPi.setCodigo(service.getCodigo() + "COPY");
 		newAPi.setNombre(service.getNombre() + "COPY");
 		newAPi.setNodoSuperior(service.getNodoSuperior());
+		newAPi.setTipo(service.getTipo());
 
 		newAPi = webServiceSvc.save(newAPi);
 		if (service.getPropiedades() == null)

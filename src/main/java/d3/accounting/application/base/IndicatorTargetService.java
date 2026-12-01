@@ -55,6 +55,7 @@ public class IndicatorTargetService {
 	}
 
 	public void save(IndicatorTargetDTO dto) throws ServerException {
+		validar(dto, false);
 		dto.setLlaveTabla(UUID.randomUUID().toString().replaceAll("-", ""));
 		try {
 			mapper.insert(dto);
@@ -65,7 +66,38 @@ public class IndicatorTargetService {
 		}
 	}
 
+	private void validar(IndicatorTargetDTO dto, boolean excluirLlaveActual) throws ServerException {
+		if (dto == null)
+			throw new ServerException("No se puede guardar un target sin datos");
+		if (dto.getIndicador() == null || dto.getIndicador().trim().isEmpty())
+			throw new ServerException("El indicador del target es obligatorio");
+		if (dto.getNombre() == null || dto.getNombre().trim().isEmpty())
+			throw new ServerException("El nombre del target es obligatorio");
+		if (dto.getValorInferior() != null && dto.getValorSuperior() != null
+				&& dto.getValorInferior().compareTo(dto.getValorSuperior()) > 0)
+			throw new ServerException("El valor inferior del target no puede ser mayor que el valor superior");
+
+		IndicatorTargetFilterDTO filtro = new IndicatorTargetFilterDTO();
+		filtro.setIndicador(dto.getIndicador());
+		List<IndicatorTargetDTO> existentes = this.getMany(filtro);
+		if (existentes == null)
+			return;
+
+		for (IndicatorTargetDTO existente : existentes) {
+			if (excluirLlaveActual && dto.getLlaveTabla() != null
+					&& dto.getLlaveTabla().equals(existente.getLlaveTabla()))
+				continue;
+			if (existente.getNombre() != null
+					&& existente.getNombre().trim().equalsIgnoreCase(dto.getNombre().trim()))
+				throw new ServerException("Ya existe un target con el nombre '" + dto.getNombre() + "' para este indicador");
+			if (existente.getColor() != null && dto.getColor() != null
+					&& existente.getColor().trim().equalsIgnoreCase(dto.getColor().trim()))
+				throw new ServerException("Ya existe un target con el color '" + dto.getColor() + "' para este indicador");
+		}
+	}
+
 	public void update(IndicatorTargetDTO dto) throws ServerException {
+		validar(dto, true);
 		try {
 			mapper.update(dto);
 		} catch (BindingException ex) {
