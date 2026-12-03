@@ -10,10 +10,7 @@ import org.apache.ibatis.type.Alias;
 public class ProductoInventarioFilterDTO extends BasicFilterDTO {
 
 	private String producto;
-	private String nombre;
-	private String codigo;
 	private String bodega;
-	private String nombreBodega;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaInicialMin;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
@@ -28,36 +25,12 @@ public class ProductoInventarioFilterDTO extends BasicFilterDTO {
 		return producto;
 	}
 
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-
-	public String getNombre() {
-		return nombre;
-	}
-
-	public void setCodigo(String codigo) {
-		this.codigo = codigo;
-	}
-
-	public String getCodigo() {
-		return codigo;
-	}
-
 	public void setBodega(String bodega) {
 		this.bodega = bodega;
 	}
 
 	public String getBodega() {
 		return bodega;
-	}
-
-	public void setNombreBodega(String nombreBodega) {
-		this.nombreBodega = nombreBodega;
-	}
-
-	public String getNombreBodega() {
-		return nombreBodega;
 	}
 
 	public void setFechaInicialMin(Date fechaInicialMin) {

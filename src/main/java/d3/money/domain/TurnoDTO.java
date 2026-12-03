@@ -10,9 +10,7 @@ import org.apache.ibatis.type.Alias;
 @Alias("TurnoDTO")
 public class TurnoDTO extends BasicDTO
 {
-	public static final String ESTADO_INACTIVO = "I";
 	public static final String ESTADO_EJECUCION = "E";
-	public static final String ESTADO_ACTIVO = "A";
 	public static final String ESTADO_FINALIZADO = "F";
 
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")

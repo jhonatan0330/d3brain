@@ -110,8 +110,6 @@ public class TrazabilidadProductoInventarioSvc
 		List<ProductoInventarioDTO> inventarios = productoInventarioService.listarConsulta(inventarioFilter);
 		if (inventarios == null || inventarios.size() == 0)
 			return trazabilidad;
-		// ProductoInventarioDTO inventario =
-		// productoInventarioService.consultaUnica(inventarioFilter);
 		ProductoInventarioDTO inventario = inventarios.get(0);
 		// LOGICA DE INVENTARIOS
 		if (inventario != null) {

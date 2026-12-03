@@ -18,7 +18,4 @@ public interface MensajeMapper extends IBasicMapper<MensajeDTO, MensajeFilterDTO
 
 	List<MensajeDTO> correosMensaje(@Param("llavePropiedad") String estado, @Param("documento") String documento,
 			@Param("modificador") String modificador, @Param("token") String token);
-
-	// List<MensajeDTO> mensajesTransaccion(@Param("transaccion") String
-	// transaccion);
 }

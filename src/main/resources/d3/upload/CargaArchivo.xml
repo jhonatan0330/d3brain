@@ -148,31 +148,6 @@
 		<include refid="whereCargaArchivoPrimaryKeyFragment" />
 	</select>
 	
-	<sql id="selectSimpleCargaArchivoFragment">
-		select
-			ccar_llave as  llaveTabla
-			,ccar_servidor as  servidor
-			,ncar_size as  size
-			,ccar_url as  url
-			,dcar_fechainicio as  fechaInicio
-			,dcar_fechafin as  fechaFin
-			,ccar_error as  error
-			,ccar_usuario as  usuario
-			,ccar_estado as estado
-		from cargaarchivo_carp a
-	</sql>
-	
-	<select id="consultarSimple" resultType="CargaArchivoDTO">
-		<include refid="selectSimpleCargaArchivoFragment" />
-		<include refid="whereCargaArchivoFragment" />
-	</select>
-	
-	<select id="listarSimple" resultType="CargaArchivoDTO">
-		<include refid="selectSimpleCargaArchivoFragment" />
-		<include refid="whereCargaArchivoFragment" />
-		<include refid="paginationCargaArchivoFragment" />
-	</select>
-
 	<select id="sumarSizeEntreFechas" parameterType="CargaArchivoFilterDTO" resultType="long">
 		select coalesce(sum(ncar_size), 0)
 		from cargaarchivo_carp

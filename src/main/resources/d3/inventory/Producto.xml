@@ -14,7 +14,6 @@
 			,cpro_descripcion as  descripcion
 			,cpro_categoria as  categoria
 			,(select cdpl_nombre from documentoplantilla_dplp where cdpl_llave = cpro_categoria) as  categoriaNombre
-			,(select cdpl_nombre from documentoplantilla_dplp where cdpl_llave = cpro_categoria) as  categoriaPlantilla
 			,cpro_documento as  documento
 			,cpro_productobase as  productoBase
 			,cpro_estado as estado

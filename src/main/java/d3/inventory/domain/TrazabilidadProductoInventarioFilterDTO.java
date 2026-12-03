@@ -15,7 +15,6 @@ public class TrazabilidadProductoInventarioFilterDTO extends BasicFilterDTO {
 	private Date fechaMax;
 	private String bodega;
 	private String producto;
-	private String productoNombre;
 	private String deduccionProducto;
 	private String responsable;
 
@@ -49,14 +48,6 @@ public class TrazabilidadProductoInventarioFilterDTO extends BasicFilterDTO {
 
 	public String getProducto() {
 		return producto;
-	}
-
-	public void setProductoNombre(String productoNombre) {
-		this.productoNombre = productoNombre;
-	}
-
-	public String getProductoNombre() {
-		return productoNombre;
 	}
 
 	public void setDeduccionProducto(String deduccionProducto) {

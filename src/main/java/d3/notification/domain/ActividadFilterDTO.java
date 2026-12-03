@@ -10,10 +10,7 @@ import org.apache.ibatis.type.Alias;
 public class ActividadFilterDTO extends BasicFilterDTO {
 
 	private String responsable;
-	private String responsableIdentificacion;
-	private String responsableNombre;
 	private String documento;
-	private String responsableFoto;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaRegistroMin;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
@@ -37,36 +34,12 @@ public class ActividadFilterDTO extends BasicFilterDTO {
 		return responsable;
 	}
 
-	public void setResponsableIdentificacion(String responsableIdentificacion) {
-		this.responsableIdentificacion = responsableIdentificacion;
-	}
-
-	public String getResponsableIdentificacion() {
-		return responsableIdentificacion;
-	}
-
-	public void setResponsableNombre(String responsableNombre) {
-		this.responsableNombre = responsableNombre;
-	}
-
-	public String getResponsableNombre() {
-		return responsableNombre;
-	}
-
 	public void setDocumento(String documento) {
 		this.documento = documento;
 	}
 
 	public String getDocumento() {
 		return documento;
-	}
-
-	public void setResponsableFoto(String responsableFoto) {
-		this.responsableFoto = responsableFoto;
-	}
-
-	public String getResponsableFoto() {
-		return responsableFoto;
 	}
 
 	public void setFechaRegistroMin(Date fechaRegistroMin) {

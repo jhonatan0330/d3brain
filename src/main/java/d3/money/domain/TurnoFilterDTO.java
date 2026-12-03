@@ -19,9 +19,7 @@ public class TurnoFilterDTO extends BasicFilterDTO {
 	private Date fechaEntregaMax;
 	private String documento;
 	private String usuario;
-	private String usuarioNombre;
 	private String cuenta;
-	private String cuentaNombre;
 
 	public void setFechaAperturaMin(Date fechaAperturaMin) {
 		this.fechaAperturaMin = fechaAperturaMin;
@@ -71,28 +69,12 @@ public class TurnoFilterDTO extends BasicFilterDTO {
 		return usuario;
 	}
 
-	public void setUsuarioNombre(String usuarioNombre) {
-		this.usuarioNombre = usuarioNombre;
-	}
-
-	public String getUsuarioNombre() {
-		return usuarioNombre;
-	}
-
 	public void setCuenta(String cuenta) {
 		this.cuenta = cuenta;
 	}
 
 	public String getCuenta() {
 		return cuenta;
-	}
-
-	public void setCuentaNombre(String cuentaNombre) {
-		this.cuentaNombre = cuentaNombre;
-	}
-
-	public String getCuentaNombre() {
-		return cuentaNombre;
 	}
 
 }

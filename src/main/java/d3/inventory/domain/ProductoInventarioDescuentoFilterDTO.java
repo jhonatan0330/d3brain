@@ -10,9 +10,7 @@ public class ProductoInventarioDescuentoFilterDTO extends BasicFilterDTO {
 
 	private String producto;
 	private String productoDescontar;
-	private String productoDescontarNombre;
 	private String caracteristica;
-	private String caracteristicaNombre;
 	private String documento;
 
 	public void setProducto(String producto) {
@@ -31,28 +29,12 @@ public class ProductoInventarioDescuentoFilterDTO extends BasicFilterDTO {
 		return productoDescontar;
 	}
 
-	public void setProductoDescontarNombre(String productoDescontarNombre) {
-		this.productoDescontarNombre = productoDescontarNombre;
-	}
-
-	public String getProductoDescontarNombre() {
-		return productoDescontarNombre;
-	}
-
 	public void setCaracteristica(String caracteristica) {
 		this.caracteristica = caracteristica;
 	}
 
 	public String getCaracteristica() {
 		return caracteristica;
-	}
-
-	public void setCaracteristicaNombre(String caracteristicaNombre) {
-		this.caracteristicaNombre = caracteristicaNombre;
-	}
-
-	public String getCaracteristicaNombre() {
-		return caracteristicaNombre;
 	}
 
 	public void setDocumento(String documento) {

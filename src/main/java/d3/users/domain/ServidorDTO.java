@@ -8,9 +8,6 @@ import d3.shared.domain.BasicParamDTO;
 public class ServidorDTO extends BasicParamDTO
 {
 	public static final String FTP = "F";
-	public static final String WEB_SERVER = "W";
-	public static final String BASE_DATOS = "B";
-	public static final String MAIL = "E";
 	public static final String LOCAL_FTP = "L";
 
 	private String tipo;

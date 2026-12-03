@@ -19,7 +19,6 @@ public class MovimientoFilterDTO extends BasicFilterDTO {
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaEventoMax;
 	private String cuenta;
-	private String cuentaNombre;
 	private String turno;
 	private String anterior;
 	private String siguiente;
@@ -72,14 +71,6 @@ public class MovimientoFilterDTO extends BasicFilterDTO {
 
 	public String getCuenta() {
 		return cuenta;
-	}
-
-	public void setCuentaNombre(String cuentaNombre) {
-		this.cuentaNombre = cuentaNombre;
-	}
-
-	public String getCuentaNombre() {
-		return cuentaNombre;
 	}
 
 	public void setTurno(String turno) {

@@ -10,7 +10,6 @@ import org.apache.ibatis.type.Alias;
 public class CargaArchivoFilterDTO extends BasicFilterDTO {
 
 	private String servidor;
-	private Integer size;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaInicioMin;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
@@ -27,14 +26,6 @@ public class CargaArchivoFilterDTO extends BasicFilterDTO {
 
 	public String getServidor() {
 		return servidor;
-	}
-
-	public void setSize(Integer size) {
-		this.size = size;
-	}
-
-	public Integer getSize() {
-		return size;
 	}
 
 	public void setFechaInicioMin(Date fechaInicioMin) {

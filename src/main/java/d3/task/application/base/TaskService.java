@@ -54,16 +54,6 @@ public class TaskService {
 		}
 	}
 
-	public int count(TaskFilterDTO dto) throws ServerException {
-		try {
-			return mapper.count(dto);
-		} catch (BindingException ex) {
-			throw new ServerException(ex.getMessage());
-		} catch (Exception e) {
-			throw new ServerException(e.getCause().getMessage());
-		}
-	}
-
 	public void save(TaskDTO dto) throws ServerException {
 		dto.setKey(UUID.randomUUID().toString().replaceAll("-", ""));
 		try {

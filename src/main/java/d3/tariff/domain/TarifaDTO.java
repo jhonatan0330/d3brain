@@ -29,8 +29,6 @@ public class TarifaDTO extends BasicDTO {
 	private String dimension3;
 	private String dimension4;
 
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
-	private Date createdAt;
 	private String createdUser;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date updatedAt;
@@ -146,14 +144,6 @@ public class TarifaDTO extends BasicDTO {
 
 	public String getDimension4() {
 		return dimension4;
-	}
-
-	public Date getCreatedAt() {
-		return createdAt;
-	}
-
-	public void setCreatedAt(Date createdAt) {
-		this.createdAt = createdAt;
 	}
 
 	public String getCreatedUser() {

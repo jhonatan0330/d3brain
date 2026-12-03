@@ -224,13 +224,6 @@ public class TarifaSvc extends BasicSvc<TarifaDTO, TarifaFilterDTO> {
 		}
 	}
 
-	public List<TarifaDTO> getTarifas2Product(String productId) throws ServerException {
-		TarifaFilterDTO t = new TarifaFilterDTO();
-		t.setEstado(SharedConstants.STATE_ACTIVE);
-		t.setProducto(productId);
-		return listarConsulta(t);
-	}
-
 	// Esto lo copie de TarrifGetByDocument, la idea es unificarlo y posiblemten
 	// quitar todo lo de fees
 	public TarifarioDTO getByDocumentService(String documentId) throws ServerException {

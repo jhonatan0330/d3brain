@@ -48,12 +48,6 @@
 		<include refid="paginationTarifarioFragment" />
 	</select>
 
-	<select id="count" parameterType="TarifarioFilterDTO" resultType="int">
-		select count(*)
-		from tarifario_trfp
-		<include refid="whereTarifarioFragment" />
-	</select>
-
 	<select id="insert" parameterType="TarifarioDTO" resultType="TarifarioDTO">
 		insert into tarifario_trfp(ctrf_llave
 		<if test="nombre!=null">,ctrf_nombre</if>

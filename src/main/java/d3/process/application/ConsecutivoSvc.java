@@ -187,15 +187,5 @@ public class ConsecutivoSvc extends BasicSvc<ConsecutivoDTO, ConsecutivoFilterDT
 		return guardar(nuevo);
 	}
 
-	public ConsecutivoDTO consultarConsecutivoManual() throws ServerException {
-		ConsecutivoFilterDTO filtro = new ConsecutivoFilterDTO();
-		filtro.setEstado(SharedConstants.STATE_ACTIVE);
-		filtro.setManualFilter(true);
-		List<ConsecutivoDTO> manuales = listarConsulta(filtro);
-		if (manuales == null || manuales.isEmpty())
-			throw new ServerException("No se tiene configurados consecutivos manuales activos para las personas");
-		return manuales.get(0);
-	}
-
 
 }

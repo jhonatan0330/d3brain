@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import d3.tariff.domain.TarifarioDTO;
 import d3.tariff.domain.TarifarioFilterDTO;
 import d3.tariff.infrastructure.TarifarioMapper;
-import d3.shared.domain.SharedConstants;
 import d3.shared.domain.ServerException;
 import org.springframework.context.annotation.Lazy;
 
@@ -54,16 +53,6 @@ public class TarifarioService {
 		}
 	}
 
-	public int count(TarifarioFilterDTO dto) throws ServerException {
-		try {
-			return mapper.count(dto);
-		} catch (BindingException ex) {
-			throw new ServerException(ex.getMessage());
-		} catch (Exception e) {
-			throw new ServerException(e.getCause().getMessage());
-		}
-	}
-
 	public void save(TarifarioDTO dto) throws ServerException {
 		dto.setKey(UUID.randomUUID().toString().replaceAll("-", ""));
 		try {
@@ -83,23 +72,6 @@ public class TarifarioService {
 		} catch (Exception e) {
 			throw new ServerException(e.getCause().getMessage());
 		}
-	}
-
-	public TarifarioDTO delete(String id) throws ServerException {
-		TarifarioDTO dto = getById(id);
-		if (dto == null)
-			throw new ServerException("No se identifica el objeto a inactivar");
-		if (dto.getState().compareTo(SharedConstants.STATE_INACTIVE) == 0)
-			throw new ServerException("Este objeto ya se encuentra inactivo");
-		dto.setState(SharedConstants.STATE_INACTIVE);
-		try {
-			mapper.update(dto);
-		} catch (BindingException ex) {
-			throw new ServerException(ex.getMessage());
-		} catch (Exception e) {
-			throw new ServerException(e.getCause().getMessage());
-		}
-		return dto;
 	}
 
 }

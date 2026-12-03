@@ -19,7 +19,6 @@ public class MovimientoDTO extends BasicDTO
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaEvento;
 	private String cuenta;
-	private String cuentaNombre;
 	private BigDecimal monto;
 	private String turno;
 	private BigDecimal montoAplicado;
@@ -60,14 +59,6 @@ public class MovimientoDTO extends BasicDTO
 
 	public String getCuenta() {
 		return cuenta;
-	}
-
-	public void setCuentaNombre(String cuentaNombre) {
-		this.cuentaNombre = cuentaNombre;
-	}
-
-	public String getCuentaNombre() {
-		return cuentaNombre;
 	}
 
 	public void setMonto(BigDecimal monto) {

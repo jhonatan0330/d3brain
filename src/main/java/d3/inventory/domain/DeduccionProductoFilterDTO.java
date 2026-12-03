@@ -11,14 +11,11 @@ public class DeduccionProductoFilterDTO extends BasicFilterDTO {
 
 	private String documento;
 	private String producto;
-	private String productoNombre;
-	private String productoCodigo;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaMin;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaMax;
 	private String responsable;
-	private String responsableNombre;
 	private String bodega;
 
 	public void setDocumento(String documento) {
@@ -35,22 +32,6 @@ public class DeduccionProductoFilterDTO extends BasicFilterDTO {
 
 	public String getProducto() {
 		return producto;
-	}
-
-	public void setProductoNombre(String productoNombre) {
-		this.productoNombre = productoNombre;
-	}
-
-	public String getProductoNombre() {
-		return productoNombre;
-	}
-
-	public void setProductoCodigo(String productoCodigo) {
-		this.productoCodigo = productoCodigo;
-	}
-
-	public String getProductoCodigo() {
-		return productoCodigo;
 	}
 
 	public void setFechaMin(Date fechaMin) {
@@ -75,14 +56,6 @@ public class DeduccionProductoFilterDTO extends BasicFilterDTO {
 
 	public String getResponsable() {
 		return responsable;
-	}
-
-	public void setResponsableNombre(String responsableNombre) {
-		this.responsableNombre = responsableNombre;
-	}
-
-	public String getResponsableNombre() {
-		return responsableNombre;
 	}
 
 	public void setBodega(String bodega) {

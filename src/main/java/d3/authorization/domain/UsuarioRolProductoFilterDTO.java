@@ -9,13 +9,9 @@ import d3.shared.domain.BasicFilterDTO;
 public class UsuarioRolProductoFilterDTO extends BasicFilterDTO {
 
 	private String documento;
-	private String documentoNombre;
 	private String producto;
-	private String productoNombre;
 	private String nombre;
 	private String modificador;
-	private Integer cantidadPromocion;
-	private Integer cantidadPromocionBase;
 
 	public void setDocumento(String documento) {
 		this.documento = documento;
@@ -25,28 +21,12 @@ public class UsuarioRolProductoFilterDTO extends BasicFilterDTO {
 		return documento;
 	}
 
-	public void setDocumentoNombre(String documentoNombre) {
-		this.documentoNombre = documentoNombre;
-	}
-
-	public String getDocumentoNombre() {
-		return documentoNombre;
-	}
-
 	public void setProducto(String producto) {
 		this.producto = producto;
 	}
 
 	public String getProducto() {
 		return producto;
-	}
-
-	public void setProductoNombre(String productoNombre) {
-		this.productoNombre = productoNombre;
-	}
-
-	public String getProductoNombre() {
-		return productoNombre;
 	}
 
 	public void setNombre(String nombre) {
@@ -63,22 +43,6 @@ public class UsuarioRolProductoFilterDTO extends BasicFilterDTO {
 
 	public String getModificador() {
 		return modificador;
-	}
-
-	public void setCantidadPromocion(Integer cantidadPromocion) {
-		this.cantidadPromocion = cantidadPromocion;
-	}
-
-	public Integer getCantidadPromocion() {
-		return cantidadPromocion;
-	}
-
-	public void setCantidadPromocionBase(Integer cantidadPromocionBase) {
-		this.cantidadPromocionBase = cantidadPromocionBase;
-	}
-
-	public Integer getCantidadPromocionBase() {
-		return cantidadPromocionBase;
 	}
 
 }

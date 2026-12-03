@@ -7,8 +7,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 public class TaskRequest {
 	private String key;
 
-	private String user;
-
 	private String title;
 
 	private String notes;
@@ -24,7 +22,6 @@ public class TaskRequest {
 	public TaskDTO toModel() {
 		TaskDTO result = new TaskDTO();
 		result.setKey(getKey());
-		result.setUser(user);
 		result.setTitle(title);
 		result.setNotes(notes);
 		result.setCompleted(completed);
@@ -40,14 +37,6 @@ public class TaskRequest {
 
 	public void setKey(String key) {
 		this.key = key;
-	}
-
-	public String getUser() {
-		return user;
-	}
-
-	public void setUser(String user) {
-		this.user = user;
 	}
 
 	public String getTitle() {

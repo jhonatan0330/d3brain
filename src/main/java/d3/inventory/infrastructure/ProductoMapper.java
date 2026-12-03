@@ -17,8 +17,6 @@ public interface ProductoMapper extends IBasicMapper<ProductoDTO, ProductoFilter
 
 	List<ProductoDTO> listarProductoPlantillaResponsable(ProductoFilterDTO dto);
 
-	List<ProductoDTO> listarProductoDisponible(ProductoFilterDTO dto);
-
 	List<ProductoDTO> listarProductoFuncion(@Param("funcion") String funcion, @Param("documento") String documento,
 			@Param("filtro") String filtro, @Param("token") String token,
 			@Param("parametros") List<PedidoVentaCaracteristicaDTO> parametros);
