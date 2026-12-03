@@ -8,9 +8,12 @@
 		select
 			cwse_llave as  llaveTabla
 			,cwse_servicio as  servicio
+			,(select cwbs_nombre from webservice_wbsp where cwbs_llave = a.cwse_servicio) as  servicioNombre
 			,cwse_usuario as  usuario
+			,(select cusr_nombre from usuario_usrp where cusr_llave = a.cwse_usuario) as  usuarioNombre
 			,dwse_fecha as  fecha
 			,cwse_documento as  documento
+			,(select cpdv_nombre from pedidoventa_pdvp where cpdv_llave = a.cwse_documento) as  documentoNombre
 			,cwse_modificador as  modificador
 			,cwse_transaccion as  transaccion
 			,cwse_parametros as  parametros
@@ -62,6 +65,9 @@
 			<if test="sincrona!=null">
 				and cwse_sincrona = #{sincrona}
 			</if>
+			<if test="conError != null and conError">
+				and cwse_error is not null and cwse_error != ''
+			</if>
 	</sql>
 
 	<sql id="paginationWebServiceEjecucionFragment">
@@ -86,8 +92,7 @@
 	<select id="listar" parameterType="WebServiceEjecucionDTO" resultType="WebServiceEjecucionDTO">
 		<include refid="selectWebServiceEjecucionFragment" />
 		<include refid="whereWebServiceEjecucionFragment" />
-		order by dwse_fecha desc
-		, dwse_fechaejecucion desc
+		order by dwse_fecha desc, dwse_fechaejecucion desc
 		<include refid="paginationWebServiceEjecucionFragment" />
 	</select>
 

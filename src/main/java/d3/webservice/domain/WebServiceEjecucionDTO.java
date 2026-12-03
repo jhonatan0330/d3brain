@@ -11,10 +11,13 @@ import d3.shared.domain.BasicDTO;
 public class WebServiceEjecucionDTO extends BasicDTO {
 
 	private String servicio;
+	private String servicioNombre;
 	private String usuario;
+	private String usuarioNombre;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fecha;
 	private String documento;
+	private String documentoNombre;
 	private String modificador;
 	private String transaccion;
 	private String parametros;
@@ -37,12 +40,28 @@ public class WebServiceEjecucionDTO extends BasicDTO {
 		this.servicio = servicio;
 	}
 
+	public String getServicioNombre() {
+		return servicioNombre;
+	}
+
+	public void setServicioNombre(String servicioNombre) {
+		this.servicioNombre = servicioNombre;
+	}
+
 	public String getUsuario() {
 		return usuario;
 	}
 
 	public void setUsuario(String usuario) {
 		this.usuario = usuario;
+	}
+
+	public String getUsuarioNombre() {
+		return usuarioNombre;
+	}
+
+	public void setUsuarioNombre(String usuarioNombre) {
+		this.usuarioNombre = usuarioNombre;
 	}
 
 	public Date getFecha() {
@@ -59,6 +78,14 @@ public class WebServiceEjecucionDTO extends BasicDTO {
 
 	public void setDocumento(String documento) {
 		this.documento = documento;
+	}
+
+	public String getDocumentoNombre() {
+		return documentoNombre;
+	}
+
+	public void setDocumentoNombre(String documentoNombre) {
+		this.documentoNombre = documentoNombre;
 	}
 
 	public String getModificador() {
