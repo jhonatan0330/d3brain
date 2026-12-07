@@ -1,7 +1,5 @@
 package d3.inventory.domain;
 
-import java.math.BigDecimal;
-
 import org.apache.ibatis.type.Alias;
 
 import d3.document.domain.DetallePedidoVentaDTO;
@@ -17,14 +15,11 @@ public class ProductoDTO extends BasicParamDTO {
 	private String descripcion;
 	private String categoria;
 	private String categoriaNombre;
-	private String usuarioRol;
-	private BigDecimal valorMinimoPromocion;
 	private Integer cantidadPromocion;
 	private Integer cantidadPromocionBase;
 	private DetallePedidoVentaDTO detallePlantilla;
 	private String documento;
 	private String productoBase;
-	private String baseNombre;
 	private String templateFields;
 
 	public void setNombre(String nombre) {
@@ -83,22 +78,6 @@ public class ProductoDTO extends BasicParamDTO {
 		return categoriaNombre;
 	}
 
-	public void setUsuarioRol(String usuarioRol) {
-		this.usuarioRol = usuarioRol;
-	}
-
-	public String getUsuarioRol() {
-		return usuarioRol;
-	}
-
-	public void setValorMinimoPromocion(BigDecimal valorMinimoPromocion) {
-		this.valorMinimoPromocion = valorMinimoPromocion;
-	}
-
-	public BigDecimal getValorMinimoPromocion() {
-		return valorMinimoPromocion;
-	}
-
 	public void setCantidadPromocion(Integer cantidadPromocion) {
 		this.cantidadPromocion = cantidadPromocion;
 	}
@@ -137,14 +116,6 @@ public class ProductoDTO extends BasicParamDTO {
 
 	public String getProductoBase() {
 		return productoBase;
-	}
-
-	public void setBaseNombre(String baseNombre) {
-		this.baseNombre = baseNombre;
-	}
-
-	public String getBaseNombre() {
-		return baseNombre;
 	}
 
 	public void setTemplateFields(String templateFields) {

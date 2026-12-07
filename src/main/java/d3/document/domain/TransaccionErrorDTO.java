@@ -15,6 +15,7 @@ public class TransaccionErrorDTO extends BasicDTO {
 	private Date fechaFin;
 	private String error;
 	private String usuario;
+	private String usuarioNombre;
 	private String entrada;
 
 	public void setFechaInicio(Date fechaInicio) {
@@ -47,6 +48,14 @@ public class TransaccionErrorDTO extends BasicDTO {
 
 	public String getUsuario() {
 		return usuario;
+	}
+
+	public String getUsuarioNombre() {
+		return usuarioNombre;
+	}
+
+	public void setUsuarioNombre(String usuarioNombre) {
+		this.usuarioNombre = usuarioNombre;
 	}
 
 	public void setEntrada(String entrada) {

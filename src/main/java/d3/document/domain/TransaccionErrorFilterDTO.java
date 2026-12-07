@@ -18,6 +18,7 @@ public class TransaccionErrorFilterDTO extends BasicFilterDTO {
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaFinMax;
 	private String usuario;
+	private Boolean conError;
 
 	public void setFechaInicioMin(Date fechaInicioMin) {
 		this.fechaInicioMin = fechaInicioMin;
@@ -57,6 +58,14 @@ public class TransaccionErrorFilterDTO extends BasicFilterDTO {
 
 	public String getUsuario() {
 		return usuario;
+	}
+
+	public Boolean getConError() {
+		return conError;
+	}
+
+	public void setConError(Boolean conError) {
+		this.conError = conError;
 	}
 
 }

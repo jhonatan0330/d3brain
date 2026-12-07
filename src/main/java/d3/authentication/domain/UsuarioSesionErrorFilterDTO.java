@@ -12,6 +12,7 @@ public class UsuarioSesionErrorFilterDTO extends BasicFilterDTO {
 	private String sesion;
 	private String clave;
 	private String ip;
+	private Boolean conError;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
 	private Date fechaMin;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
@@ -55,6 +56,14 @@ public class UsuarioSesionErrorFilterDTO extends BasicFilterDTO {
 
 	public Date getFechaMax() {
 		return fechaMax;
+	}
+
+	public Boolean getConError() {
+		return conError;
+	}
+
+	public void setConError(Boolean conError) {
+		this.conError = conError;
 	}
 
 }

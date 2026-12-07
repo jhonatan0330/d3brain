@@ -1,7 +1,6 @@
 package d3.inventory.application;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -10,23 +9,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import d3.configuration.application.PropertyGetWithCacheService;
-import d3.configuration.domain.PropiedadDTO;
-import d3.configuration.domain.PropiedadValorDefinidoDTO;
-import d3.document.application.PedidoVentaSvc;
-import d3.document.application.field.AuxiliarProcesoBodega;
-import d3.document.application.field.Propiedades;
-import d3.document.domain.PedidoVentaCaracteristicaDTO;
-import d3.document.domain.PedidoVentaDTO;
 import d3.inventory.domain.DeduccionProductoDTO;
 import d3.inventory.domain.DeduccionProductoFilterDTO;
 import d3.inventory.domain.TrazabilidadProductoInventarioDTO;
 import d3.inventory.domain.TrazabilidadProductoInventarioFilterDTO;
 import d3.inventory.infrastructure.DeduccionProductoMapper;
-import d3.process.domain.DocumentoPlantillaCaracteristicaDTO;
 import d3.shared.application.BasicSvc;
 import d3.shared.domain.ServerException;
-import d3.shared.domain.SharedConstants;
 import jakarta.annotation.PostConstruct;
 
 @Service("deduccionProductoService")
@@ -34,20 +23,12 @@ public class DeduccionProductoSvc extends BasicSvc<DeduccionProductoDTO, Deducci
 
 	private final DeduccionProductoMapper deduccionProductoMapper;
 	private final TrazabilidadProductoInventarioSvc trazabilidadProductoInventarioService;
-	private final PedidoVentaSvc pedidoService;
-	private final AuxiliarProcesoBodega tipoBodega;
-	private final PropertyGetWithCacheService cacheService;
 
 	public DeduccionProductoSvc(
 			@Lazy DeduccionProductoMapper deduccionProductoMapper,
-			@Lazy TrazabilidadProductoInventarioSvc trazabilidadProductoInventarioService,
-			@Lazy PedidoVentaSvc pedidoService, @Lazy AuxiliarProcesoBodega tipoBodega,
-			@Lazy PropertyGetWithCacheService cacheService) {
+			@Lazy TrazabilidadProductoInventarioSvc trazabilidadProductoInventarioService) {
 		this.deduccionProductoMapper = deduccionProductoMapper;
 		this.trazabilidadProductoInventarioService = trazabilidadProductoInventarioService;
-		this.pedidoService = pedidoService;
-		this.tipoBodega = tipoBodega;
-		this.cacheService = cacheService;
 	}
 
 	@Override
@@ -127,68 +108,6 @@ public class DeduccionProductoSvc extends BasicSvc<DeduccionProductoDTO, Deducci
 		trazabilidad.setDeduccionProducto(dto.getLlaveTabla());
 		trazabilidad = trazabilidadProductoInventarioService.guardar(trazabilidad);
 		return dto;
-	}
-
-	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
-	public void recalcularInventarioDocumento(String documento) throws ServerException {
-		PedidoVentaDTO expediente = pedidoService.obtenerCamposCompletos(pedidoService.consultaXId(documento));
-		// 2. Coloco los dependientes//Actualizar dependencias despues de los camps para
-		// que queden completas asi el campo este despues en orden
-		for (PedidoVentaCaracteristicaDTO campoDocumento : expediente.getCaracteristicas()) {
-			campoDocumento.getCampoDTO().setPropiedades(cacheService.obtenerPropiedades(PropiedadValorDefinidoDTO.CAMPO,
-					campoDocumento.getCampo(), null, null));
-			List<PropiedadDTO> codigoDepende = Propiedades.obtenerVariosParametro(campoDocumento.getCampoDTO(),
-					Propiedades.DEPENDE);
-			if (codigoDepende != null) {
-				for (PropiedadDTO codigo : codigoDepende) {
-					for (PedidoVentaCaracteristicaDTO fieldExpediente : expediente.getCaracteristicas()) {
-						if (codigo.getValor().compareTo(fieldExpediente.getCampo()) == 0) {
-							if (fieldExpediente.getCampoDTO().getTipo()
-									.compareTo(DocumentoPlantillaCaracteristicaDTO.PROCESO) == 0
-									&& fieldExpediente.getValorOpcion() != null
-									&& fieldExpediente.getExpedientes() == null) {
-								fieldExpediente.setExpedientes(new ArrayList<PedidoVentaDTO>());
-								fieldExpediente.getExpedientes()
-										.add(pedidoService.consultaXId(fieldExpediente.getValorOpcion()));
-							}
-							if (campoDocumento.getDependientes() == null)
-								campoDocumento.setDependientes(new ArrayList<PedidoVentaCaracteristicaDTO>());
-							campoDocumento.getDependientes().add(fieldExpediente);
-
-							break;
-						}
-					}
-				}
-			}
-		}
-		DeduccionProductoFilterDTO filter = new DeduccionProductoFilterDTO();
-		filter.setDocumento(documento);
-		filter.setEstado(SharedConstants.STATE_ACTIVE);
-		List<DeduccionProductoDTO> deduccionesActuales = listarConsulta(filter);
-		if (deduccionesActuales == null)
-			deduccionesActuales = new ArrayList<DeduccionProductoDTO>();
-		for (DeduccionProductoDTO iDeduccion : deduccionesActuales) {
-			iDeduccion.setCantidad(iDeduccion.getCantidad().negate());
-		}
-		List<DeduccionProductoDTO> deduccionesFinales = new ArrayList<>();
-		for (PedidoVentaCaracteristicaDTO iCampo : expediente.getCaracteristicas()) {
-			// Identificar los campos bodega
-			if (Propiedades.obtenerParametro(iCampo.getCampoDTO(), Propiedades.BODEGA_MOVIMIENTO) != null) {
-				// Guardar
-				deduccionesFinales = tipoBodega.validarInventario(iCampo);
-				for (DeduccionProductoDTO iDeduccion : deduccionesFinales) {
-					deduccionesActuales = tipoBodega.adicionarDeduccion(deduccionesActuales, iDeduccion);
-				}
-			}
-		}
-
-		if (deduccionesActuales != null && !deduccionesActuales.isEmpty()) {
-			for (DeduccionProductoDTO iDeduccion : deduccionesActuales) {
-				if (iDeduccion.getCantidad().compareTo(BigDecimal.ZERO) != 0) {
-					iDeduccion = guardar(iDeduccion);
-				}
-			}
-		}
 	}
 
 }

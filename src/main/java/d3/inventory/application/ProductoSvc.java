@@ -88,19 +88,7 @@ public class ProductoSvc extends BasicSvc<ProductoDTO, ProductoFilterDTO> {
 		ProductoFilterDTO p = new ProductoFilterDTO();
 		p.setDocumento(document);
 		p.setEstado(SharedConstants.STATE_ACTIVE);
-		ProductoDTO pr = consultaUnica(p);
-		if (pr != null && pr.getProductoBase() != null) {
-			ProductoDTO pb = consultaXId(pr.getProductoBase());
-			pr.setBaseNombre(pb.getNombre());
-		}
-		return pr;
-	}
-
-	public List<ProductoDTO> getProducts2Filter(String filter) throws ServerException {
-		ProductoFilterDTO p = new ProductoFilterDTO();
-		p.setFiltroParametro(filter);
-		p.setEstado(SharedConstants.STATE_ACTIVE);
-		return listarConsulta(p);
+		return consultaUnica(p);
 	}
 
 	public ProductoDTO filtrarPorCodigo(String codigo) {

@@ -11,6 +11,8 @@ public class UsuarioSesionErrorDTO extends BasicDTO
 {
 
 	private String sesion;
+	private String sesionUsuario;
+	private String sesionUsuarioNombre;
 	private String clave;
 	private String ip;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd@HH:mm:ss.SSSZ", timezone = "America/Bogota")
@@ -23,6 +25,22 @@ public class UsuarioSesionErrorDTO extends BasicDTO
 
 	public String getSesion() {
 		return sesion;
+	}
+
+	public String getSesionUsuario() {
+		return sesionUsuario;
+	}
+
+	public void setSesionUsuario(String sesionUsuario) {
+		this.sesionUsuario = sesionUsuario;
+	}
+
+	public String getSesionUsuarioNombre() {
+		return sesionUsuarioNombre;
+	}
+
+	public void setSesionUsuarioNombre(String sesionUsuarioNombre) {
+		this.sesionUsuarioNombre = sesionUsuarioNombre;
 	}
 
 	public void setClave(String clave) {

@@ -21,6 +21,7 @@ public class ReporteEjecucionFilterDTO extends BasicFilterDTO {
 	private Date fechaFinMax;
 	private String usuario;
 	private String url;
+	private Boolean conError;
 
 	public void setReporte(String reporte) {
 		this.reporte = reporte;
@@ -84,6 +85,14 @@ public class ReporteEjecucionFilterDTO extends BasicFilterDTO {
 
 	public String getUrl() {
 		return url;
+	}
+
+	public Boolean getConError() {
+		return conError;
+	}
+
+	public void setConError(Boolean conError) {
+		this.conError = conError;
 	}
 
 }

@@ -39,6 +39,9 @@
 			<if test="fechaMax!=null">
 				and duse_fecha <![CDATA[ < ]]>  #{fechaMax}
 			</if>
+			<if test="conError != null and conError">
+				and cuse_error is not null and cuse_error != ''
+			</if>
 	</sql>
 
 	<sql id="paginationUsuarioSesionErrorFragment">
