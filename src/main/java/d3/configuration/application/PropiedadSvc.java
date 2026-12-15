@@ -1205,17 +1205,6 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 							editor, extractionsWithEnd);
 				} else {
 					String parameters = extractionsWithEnd;
-					/*
-					 * for (PedidoVentaCaracteristicaDTO iProp : extractionsWithEnd) { parameters =
-					 * parameters + SharedConstants.PUNTO_COMA_DOBLE + "R_" +
-					 * iProp.getCampoDTO().getCodigo() + SharedConstants.IGUAL;
-					 * 
-					 * if(iProp.getCampoDTO().getFormato().compareTo(
-					 * DocumentoPlantillaCaracteristicaDTO.NUMERO)==0) { parameters = parameters +
-					 * ((iProp.getValorNumero()==null)?"0":iProp.getValorNumero().toString()); }else
-					 * { parameters = parameters +
-					 * ((iProp.getValorText()==null)?"0":iProp.getValorText()); } }
-					 */
 					String _result = templatesService.generateOutputFile(pPropiedad.getValor(), parameters);
 					if (_result != null && _result.isEmpty())
 						return null;

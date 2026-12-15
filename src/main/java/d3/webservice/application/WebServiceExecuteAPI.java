@@ -43,6 +43,7 @@ import d3.document.domain.PedidoVentaCaracteristicaDTO;
 import d3.document.domain.PedidoVentaDTO;
 import d3.fe.application.DianSoapSecurityHeader;
 import d3.multitenancy.application.TenantContext;
+import d3.multitenancy.application.TenantPendingWorkRegistry;
 import d3.process.application.DocumentoPlantillaCaracteristicaSvc;
 import d3.process.application.DocumentoPlantillaSvc;
 import d3.process.domain.DocumentoPlantillaCaracteristicaDTO;
@@ -84,6 +85,7 @@ public class WebServiceExecuteAPI {
 	private final ProcessTemplate templatesService;
 	private final WebClient webClient;
 	private final DianSoapSecurityHeader headerSigner;
+	private final TenantPendingWorkRegistry pendingWorkRegistry;
 
 	public WebServiceExecuteAPI(@Lazy WebClient webClient, @Lazy DocumentoPlantillaSvc templateService,
 			@Lazy CallDocumentUpdateFromAutomatic documentAutomaticUpdateFunction, @Lazy PropiedadSvc propiedadesSvc,
@@ -91,7 +93,8 @@ public class WebServiceExecuteAPI {
 			@Lazy WebServiceEjecucionSvc webServiceEjecucionSvc,
 			@Lazy MailSendMessageToAdminService mensajeToAdminService, @Lazy WebServiceCallPrepare prepareDataService,
 			@Lazy RelacionInternaSvc relacionService, @Lazy DocumentoPlantillaCaracteristicaSvc fieldService,
-			@Lazy ProcessTemplate templatesService, @Lazy DianSoapSecurityHeader headerSigner) {
+			@Lazy ProcessTemplate templatesService, @Lazy DianSoapSecurityHeader headerSigner,
+			@Lazy TenantPendingWorkRegistry pendingWorkRegistry) {
 		this.webClient = webClient;
 		this.templateService = templateService;
 		this.documentAutomaticUpdateFunction = documentAutomaticUpdateFunction;
@@ -106,6 +109,7 @@ public class WebServiceExecuteAPI {
 		this.fieldService = fieldService;
 		this.templatesService = templatesService;
 		this.headerSigner = headerSigner;
+		this.pendingWorkRegistry = pendingWorkRegistry;
 	}
 
 	public void programateExecution(String pServiceId, String pDocumentId, String pModificadorId, String pTransactionId)
@@ -182,6 +186,8 @@ public class WebServiceExecuteAPI {
 			}
 
 			webServiceEjecucionSvc.update(apiBasic);
+			if (pendingWorkRegistry != null)
+				pendingWorkRegistry.markApiPending(TenantContext.getCurrentTenant());
 		}
 		return result;
 	}

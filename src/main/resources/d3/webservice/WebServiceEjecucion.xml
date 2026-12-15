@@ -241,7 +241,7 @@
 			and dwse_fechaejecucion is null 
 			and cwse_sincrona is not null
 		order by dwse_fecha
-		limit 50
+		limit 20
 	</select>
 
 	<select id="countApisTransaccion" resultType="int">

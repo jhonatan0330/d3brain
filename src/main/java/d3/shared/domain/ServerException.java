@@ -13,12 +13,12 @@ public class ServerException extends Exception {
 
 	public ServerException(String message) {
 		super(prepareMessage(message, null));
-		logger.log(Level.SEVERE, message, this);
+		//logger.log(Level.SEVERE, message, this);
 	}
 
 	public ServerException(String message, String origen) {
 		super(prepareMessage(message, origen));
-		logger.log(Level.SEVERE, message, this);
+		//logger.log(Level.SEVERE, message, this);
 	}
 
 	public ServerException(String message, boolean _print) {
@@ -29,7 +29,7 @@ public class ServerException extends Exception {
 
 	public ServerException(String message, Throwable cause) {
 		super(prepareMessage(message, null), cause);
-		logger.log(Level.SEVERE, message, cause);
+		//logger.log(Level.SEVERE, message, cause);
 	}
 
 	public String getOrigen() {
