@@ -142,7 +142,7 @@ public class CallUpdateByRelations {
 									if (_fieldToReplace.getLlaveTabla() != null) {
 										List<PedidoVentaDTO> actualDocuments = listDocumentWithFiltersFunction
 												.listarExpedientesPertenecenCampo(_fieldToReplace.getLlaveTabla(),
-														campoValor);
+														campoValor, false);
 										if (actualDocuments != null && !actualDocuments.isEmpty())
 											_fieldToReplace.getExpedientes().addAll(actualDocuments);
 									} else {

@@ -301,7 +301,7 @@ public class TipoProceso {
 		// Consulto los procesos que estan en BD
 		if (pCampo.getDocumento() != null)
 			procesosActuales = listDocumentWithFiltersFunction.listarExpedientesPertenecenCampo(pCampo.getLlaveTabla(),
-					null);
+					null, false);
 		if (procesosActuales == null)
 			procesosActuales = new ArrayList<PedidoVentaDTO>();
 		// En caso que sea modificacion comparo que proceso estan retirandose, cambiando

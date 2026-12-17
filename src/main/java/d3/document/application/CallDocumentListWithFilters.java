@@ -735,11 +735,14 @@ public class CallDocumentListWithFilters {
 		return result;
 	}
 
-	public List<PedidoVentaDTO> listarExpedientesPertenecenCampo(String dto, String campoValor) throws ServerException {
+	public List<PedidoVentaDTO> listarExpedientesPertenecenCampo(String dto, String campoValor, boolean completo) throws ServerException {
 		if (dto == null)
 			return null;
 		try {
-			return listadoCompleto(pedidoVentaMapper.listarExpedientesPertenecenCampo(dto), campoValor);
+			if(completo) {
+				return listadoCompleto(pedidoVentaMapper.listarExpedientesPertenecenCampo(dto), campoValor);				
+			} 
+			return pedidoVentaMapper.listarExpedientesPertenecenCampo(dto);
 		} catch (ServerException ex) {
 			throw new ServerException(ex.getMessage());
 		} catch (Exception e) {

@@ -189,7 +189,7 @@ public class AuxiliarProcesoBodega {
 								} else {
 									campoExpediente.setExpedientes(
 											listDocumentWithFiltersFunction.listarExpedientesPertenecenCampo(
-													campoExpediente.getLlaveTabla(),  null));
+													campoExpediente.getLlaveTabla(),  null, true));
 								}
 							}
 							acumulado = inventarioDirecto(campoExpediente, operacion, pStoreId, documentoInicial,

@@ -192,7 +192,7 @@ public class CallDocumentListFromFieldProcess {
 			if (campoValor.isEmpty() || campoValor == "1" || campoValor == "2")
 				campoValor = null;
 			resultados = listDocumentWithFiltersFunction.listarExpedientesPertenecenCampo(pCampo.getLlaveTabla(),
-					campoValor);
+					campoValor, true);
 			pCampo.setExpedientes(resultados);
 			CallDocumentCommons.calcularValoresTotalesCampo(pCampo, campoValor, relacionExpedienteService);
 		}
