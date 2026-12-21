@@ -105,6 +105,7 @@ CREATE TABLE historic.z_wse_webserviceejecucion (
 	cwse_extracciones varchar(4000) NULL,
 	cwse_sincrona varchar(1) NULL,
 	cwse_estado varchar(1) DEFAULT 'A'::character varying NOT NULL,
+	cwse_ejecucionorigen varchar(32) NULL,
 	CONSTRAINT pk_z_webserviceejecucion PRIMARY KEY (cwse_llave),
 	CONSTRAINT fk_z_webserviceejecuciondocumento FOREIGN KEY (cwse_documento) REFERENCES public.pedidoventa_pdvp(cpdv_llave),
 	CONSTRAINT fk_z_webserviceejecucionservicio FOREIGN KEY (cwse_servicio) REFERENCES public.webservice_wbsp(cwbs_llave)

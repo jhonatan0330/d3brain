@@ -370,6 +370,13 @@ public class ConfigurationController {
 		return webServiceEjecucionService.ejecutarAPI(filter);
 	}
 
+	@PostMapping("/web-services/executions/{key}/retry")
+	public WebServiceEjecucionDTO reenviarEjecucionWebService(@PathVariable("key") String pKey) throws ServerException {
+		WebServiceEjecucionFilterDTO filter = new WebServiceEjecucionFilterDTO();
+		filter.setLlaveTabla(pKey);
+		return webServiceEjecucionService.reenviarEjecucion(filter);
+	}
+
 	@PostMapping("/web-services/executions")
 	public List<WebServiceEjecucionDTO> listarEjecuciones(@RequestBody WebServiceEjecucionFilterDTO filter)
 			throws ServerException {

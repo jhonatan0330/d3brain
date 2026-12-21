@@ -3,6 +3,7 @@ package d3.configuration.application;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.binding.BindingException;
@@ -296,6 +297,7 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 			throw new ServerException("No se encuentra la propiedad con Id " + dto.getPropiedadValor());
 		dto.setTipo(valorDefinido.getOrigen());
 		dto.setKey(valorDefinido.getCodigo());
+		validarValoresPermitidos(valorDefinido, dto);
 
 		if (valorDefinido.getPropiedadBoolean()) {
 			dto.setValor(SharedConstants.PUNTO);
@@ -358,6 +360,21 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 		dto = super.guardar(dto);
 		aplicarEfectosPosteriores(dto);
 		return dto;
+	}
+
+	private void validarValoresPermitidos(PropiedadValorDefinidoDTO valorDefinido, PropiedadDTO dto)
+			throws ServerException {
+		if (valorDefinido.getPropiedadBoolean() || valorDefinido.getValoresPermitidos()==null)
+			return;
+		Map<String, String> opciones = ValoresPermitidosUtil.parsear(valorDefinido.getValoresPermitidos());
+		if (opciones.isEmpty())
+			return;
+		String valor = D3Utils.cleanStartEndSpaces(dto.getValor());
+		if (valor == null || valor.isEmpty())
+			return;
+		if (!opciones.containsKey(valor))
+			throw new ServerException("Los valores permitidos no son correctos. Opciones permitidas: "
+					+ ValoresPermitidosUtil.describir(opciones));
 	}
 
 	private void aplicarEfectosPosteriores(PropiedadDTO dto) throws ServerException {

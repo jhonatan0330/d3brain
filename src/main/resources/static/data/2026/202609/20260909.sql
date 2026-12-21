@@ -71,8 +71,8 @@ begin
 		SELECT cmsj_llave, dmsj_fecha, cmsj_titulo, cmsj_usuario, cmsj_documento, cmsj_template, cmsj_parametros, dmsj_leido, dmsj_correoenviado, cmsj_correoerror, cmsj_correo, cmsj_reporte, cmsj_transaccion, cmsj_estado, cmsj_adjuntourl
 			FROM public.mensaje_msjp where cmsj_documento = any(documentos);
 
-	INSERT INTO historic.z_wse_webserviceejecucion (cwse_llave, cwse_servicio, cwse_usuario, dwse_fecha, cwse_documento, cwse_modificador, cwse_transaccion, cwse_parametros, dwse_fechaejecucion, cwse_entrada, cwse_salida, cwse_error, cwse_masivo, cwse_extracciones, cwse_sincrona, cwse_estado)
-		SELECT cwse_llave, cwse_servicio, cwse_usuario, dwse_fecha, cwse_documento, cwse_modificador, cwse_transaccion, cwse_parametros, dwse_fechaejecucion, cwse_entrada, cwse_salida, cwse_error, cwse_masivo, cwse_extracciones, cwse_sincrona, cwse_estado
+	INSERT INTO historic.z_wse_webserviceejecucion (cwse_llave, cwse_servicio, cwse_usuario, dwse_fecha, cwse_documento, cwse_modificador, cwse_transaccion, cwse_parametros, dwse_fechaejecucion, cwse_entrada, cwse_salida, cwse_error, cwse_masivo, cwse_extracciones, cwse_sincrona, cwse_estado, cwse_ejecucionorigen)
+		SELECT cwse_llave, cwse_servicio, cwse_usuario, dwse_fecha, cwse_documento, cwse_modificador, cwse_transaccion, cwse_parametros, dwse_fechaejecucion, cwse_entrada, cwse_salida, cwse_error, cwse_masivo, cwse_extracciones, cwse_sincrona, cwse_estado, cwse_ejecucionorigen
 			FROM public.webserviceejecucion_wsep where cwse_documento = any(documentos);
 
 	-- 6. Elimino la información de la fuente principal

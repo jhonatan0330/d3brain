@@ -27,6 +27,7 @@ public class WebServiceEjecucionFilterDTO extends BasicFilterDTO {
 	private String masivo;
 	private String textoRespuesta;
 	private String sincrona;
+	private String ejecucionOrigen;
 	private Boolean conError;
 
 	public String getServicio() {
@@ -139,6 +140,14 @@ public class WebServiceEjecucionFilterDTO extends BasicFilterDTO {
 
 	public void setSincrona(String sincrona) {
 		this.sincrona = sincrona;
+	}
+
+	public String getEjecucionOrigen() {
+		return ejecucionOrigen;
+	}
+
+	public void setEjecucionOrigen(String ejecucionOrigen) {
+		this.ejecucionOrigen = ejecucionOrigen;
 	}
 
 	public Boolean getConError() {

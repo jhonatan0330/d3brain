@@ -1,5 +1,6 @@
 package d3.webservice.application;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
@@ -53,6 +54,8 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 
 	public WebServiceEjecucionDTO ejecutarAPI(WebServiceEjecucionFilterDTO dto) throws ServerException {
 		WebServiceEjecucionDTO bd = consultaXId(dto.getLlaveTabla());
+		if (bd == null)
+			throw new ServerException("No se encontro la ejecucion de API");
 		if (bd.getFechaEjecucion() != null)
 			throw new ServerException("Este API ya fue ejecutado");
 		if (bd.getSincrona() == null)
@@ -64,6 +67,13 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 			executeAPIFunction.executeApi(service, bd,  null, null, null);
 		}
 		return consultaXId(dto.getLlaveTabla());
+	}
+
+	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+	public WebServiceEjecucionDTO reenviarEjecucion(WebServiceEjecucionFilterDTO dto) throws ServerException {
+		if (dto == null || dto.getLlaveTabla() == null || dto.getLlaveTabla().trim().isEmpty())
+			throw new ServerException("No se indico la ejecucion a reenviar");
+		return executeAPIFunction.retryExecution(dto.getLlaveTabla());
 	}
 
 	@Override
@@ -91,15 +101,24 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 	}
 
 	private void markApiPendingIfEligible(WebServiceEjecucionDTO dto) {
-		if (dto == null || pendingWorkRegistry == null)
+		markApisPending(Collections.singletonList(dto));
+	}
+
+	private void markApisPending(List<WebServiceEjecucionDTO> dtos) {
+		if (dtos == null || pendingWorkRegistry == null)
 			return;
-		if (dto.getFechaEjecucion() != null)
-			return;
-		if (dto.getSincrona() == null)
-			return;
-		if (dto.getEstado() != null && !SharedConstants.STATE_ACTIVE.equals(dto.getEstado()))
-			return;
-		pendingWorkRegistry.markApiPending(TenantContext.getCurrentTenant());
+		for (WebServiceEjecucionDTO dto : dtos) {
+			if (dto == null)
+				continue;
+			if (dto.getFechaEjecucion() != null)
+				continue;
+			if (dto.getSincrona() == null)
+				continue;
+			if (dto.getEstado() != null && !SharedConstants.STATE_ACTIVE.equals(dto.getEstado()))
+				continue;
+			pendingWorkRegistry.markApiPending(TenantContext.getCurrentTenant());
+			break;
+		}
 	}
 
 	public boolean hasPendingTransactions() {
@@ -113,6 +132,7 @@ public class WebServiceEjecucionSvc extends BasicSvc<WebServiceEjecucionDTO, Web
 
 	public int apiToTransaction() {
 		List<WebServiceEjecucionDTO> tareasPendientes = webServiceEjecucionMapper.apisTransaccion();
+		markApisPending(tareasPendientes);
 
 		if (tareasPendientes == null || tareasPendientes.isEmpty())
 			return 0;

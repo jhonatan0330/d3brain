@@ -35,6 +35,7 @@ public class PropiedadValorDefinidoDTO extends BasicDTO {
 	private String usoMotivo;
 	private String imagen;
 	private String usoRelaciones;
+	private String valoresPermitidos;
 	private boolean pideFechas;
 	private boolean privada;
 
@@ -164,6 +165,14 @@ public class PropiedadValorDefinidoDTO extends BasicDTO {
 
 	public String getUsoRelaciones() {
 		return usoRelaciones;
+	}
+
+	public void setValoresPermitidos(String valoresPermitidos) {
+		this.valoresPermitidos = valoresPermitidos;
+	}
+
+	public String getValoresPermitidos() {
+		return valoresPermitidos;
 	}
 
 	public void setPideFechas(boolean pideFechas) {

@@ -97,7 +97,8 @@ public class HomologateAdapterService {
 				// Quedo pendiente
 				if (dto.getUsuarioExcluyenteNombre() != null) {
 					propertyService.guardar(Propiedades.crearParametro(PropiedadValorDefinidoDTO.REPORTE,
-							reporte.getLlaveTabla(), Propiedades.REPORT_QUERY, generateScriptToTemplate(dto.getUsuarioExcluyenteNombre())));
+							reporte.getLlaveTabla(), Propiedades.REPORT_QUERY,
+							generateScriptToTemplate(dto.getUsuarioExcluyenteNombre()), "DATOS"));
 				}
 			}
 			break;

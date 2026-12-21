@@ -315,11 +315,16 @@ public class Propiedades {
 			Propiedades.UPDATE_INFORMATIVE_FIELD, Propiedades.FECHA_MAXIMA_CAMPO, Propiedades.FECHA_MINIMA_CAMPO };
 
 	public static PropiedadDTO crearParametro(String tipo, String campo, String key, String valor) {
+		return crearParametro(tipo, campo, key, valor, null);
+	}
+	
+	public static PropiedadDTO crearParametro(String tipo, String campo, String key, String valor, String motivo) {
 		PropiedadDTO parametroTipo = new PropiedadDTO();
 		parametroTipo.setTipo(tipo);
 		parametroTipo.setCampo(campo);
 		parametroTipo.setKey(key);
 		parametroTipo.setValor(valor);
+		parametroTipo.setMotivo(motivo);
 		return parametroTipo;
 	}
 

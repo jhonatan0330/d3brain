@@ -23,6 +23,7 @@
 			,cpvd_uso_motivo as  usoMotivo
 			,cpvd_imagen as  imagen
 			,cpvd_uso_relaciones as  usoRelaciones
+			,cpvd_valores_permitidos as  valoresPermitidos
 			,bpvd_pidefechas as  pideFechas
 			,bpvd_privada as  privada
 			,cpvd_estado as estado
@@ -180,6 +181,9 @@
 		<if test="usoRelaciones!=null">
 			,cpvd_uso_relaciones
 		</if>
+		<if test="valoresPermitidos!=null">
+			,cpvd_valores_permitidos
+		</if>
 		<if test="pideFechas!=null">
 			,bpvd_pidefechas
 		</if>
@@ -239,6 +243,9 @@
 		<if test="usoRelaciones!=null">
 			,#{usoRelaciones}
 		</if>
+		<if test="valoresPermitidos!=null">
+			,#{valoresPermitidos}
+		</if>
 		<if test="pideFechas!=null">
 			,#{pideFechas}
 		</if>
@@ -270,6 +277,7 @@
 				cpvd_uso_motivo = #{usoMotivo},
 				cpvd_imagen = #{imagen},
 				cpvd_uso_relaciones = #{usoRelaciones},
+				cpvd_valores_permitidos = #{valoresPermitidos},
 				bpvd_pidefechas = #{pideFechas},
 				bpvd_privada = #{privada},
 				cpvd_estado =#{estado}

@@ -56,9 +56,12 @@ public class PropiedadValorDefinidoSvc extends BasicSvc<PropiedadValorDefinidoDT
 		return super.guardar(dto);
 	}
 
-	private PropiedadValorDefinidoDTO validarPropiedad(PropiedadValorDefinidoDTO dto) {
+	private PropiedadValorDefinidoDTO validarPropiedad(PropiedadValorDefinidoDTO dto) throws ServerException {
 		if (dto.getOrigenCategoria() != null && dto.getOrigenCategoria().isEmpty())
 			dto.setOrigenCategoria(null);
+		if (dto.getValoresPermitidos() != null && dto.getValoresPermitidos().isEmpty())
+			dto.setValoresPermitidos(null);
+		ValoresPermitidosUtil.parsear(dto.getValoresPermitidos());
 		return dto;
 	}
 

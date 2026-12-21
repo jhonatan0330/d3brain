@@ -31,6 +31,7 @@ public class WebServiceEjecucionDTO extends BasicDTO {
 	private String extracciones;
 	private String textoRespuesta;
 	private String sincrona;
+	private String ejecucionOrigen;
 
 	public String getServicio() {
 		return servicio;
@@ -182,6 +183,14 @@ public class WebServiceEjecucionDTO extends BasicDTO {
 
 	public void setParametersInexecution(String parametersInexecution) {
 		this.parametersInexecution = parametersInexecution;
+	}
+
+	public String getEjecucionOrigen() {
+		return ejecucionOrigen;
+	}
+
+	public void setEjecucionOrigen(String ejecucionOrigen) {
+		this.ejecucionOrigen = ejecucionOrigen;
 	}
 
 }

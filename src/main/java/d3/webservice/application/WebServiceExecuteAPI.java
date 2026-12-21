@@ -56,6 +56,7 @@ import d3.shared.domain.SharedConstants;
 import d3.upload.application.UploadSvc;
 import d3.webservice.domain.WebServiceDTO;
 import d3.webservice.domain.WebServiceEjecucionDTO;
+import d3.webservice.domain.WebServiceEjecucionFilterDTO;
 import io.netty.channel.ConnectTimeoutException;
 import io.netty.handler.timeout.ReadTimeoutException;
 import reactor.core.publisher.Mono;
@@ -132,6 +133,53 @@ public class WebServiceExecuteAPI {
 		dto.setEstado(SharedConstants.STATE_INACTIVE);
 		webServiceEjecucionSvc.update(dto);
 		return dto.getLlaveTabla();
+	}
+
+	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+	public WebServiceEjecucionDTO retryExecution(String executionId) throws ServerException {
+		if (executionId == null || executionId.trim().isEmpty())
+			throw new ServerException("No se indico la ejecucion a reenviar");
+		WebServiceEjecucionDTO original = webServiceEjecucionSvc.consultaXId(executionId);
+		if (original == null)
+			throw new ServerException("No se encontro la ejecucion de API");
+		if (original.getError() == null || original.getError().trim().isEmpty())
+			throw new ServerException("Solo se pueden reenviar ejecuciones con error");
+		WebServiceEjecucionFilterDTO retryFilter = new WebServiceEjecucionFilterDTO();
+		retryFilter.setEjecucionOrigen(executionId);
+		if (webServiceEjecucionSvc.contarResultados(retryFilter) > 0)
+			throw new ServerException("Esta ejecucion ya fue reenviada");
+		if (original.getServicio() == null)
+			throw new ServerException("La ejecucion no tiene servicio asociado");
+		if (original.getDocumento() == null)
+			throw new ServerException("La ejecucion no tiene documento asociado");
+
+		WebServiceDTO service = webServiceSvc.getByIdFullProperties(original.getServicio());
+
+		Date fechaReintento = new Date();
+		WebServiceEjecucionDTO retry = new WebServiceEjecucionDTO();
+		retry.setUsuario(SessionContext.getCurrentUserOrNull() != null ? SessionContext.getCurrentUserOrNull() : original.getUsuario());
+		retry.setServicio(original.getServicio());
+		retry.setFecha(fechaReintento);
+		retry.setDocumento(original.getDocumento());
+		retry.setModificador(original.getModificador());
+		retry.setTransaccion(original.getTransaccion());
+		retry.setParametros(original.getParametros());
+		retry.setEstado(SharedConstants.STATE_ACTIVE);
+		retry.setEjecucionOrigen(original.getLlaveTabla());
+
+		if (!DocumentoTransaccionSvc.API_PREPARE_ASYNC.equals(original.getSincrona())) {
+			retry.setSincrona(original.getSincrona());
+			retry.setParametersInexecution(getParametersWithHttp(original.getParametros()));
+		}
+
+		retry = webServiceEjecucionSvc.saveSimple(retry);
+
+		if (DocumentoTransaccionSvc.API_PREPARE_ASYNC.equals(original.getSincrona())) {
+			applyScheduleToExecute(retry);
+		} else {
+			executeApi(service, webServiceEjecucionSvc.consultaXId(retry.getLlaveTabla()), null, null, null);
+		}
+		return webServiceEjecucionSvc.consultaXId(retry.getLlaveTabla());
 	}
 
 	/**
@@ -211,7 +259,9 @@ public class WebServiceExecuteAPI {
 		// Realizo la autenticacion
 		String result = SharedConstants.OK;
 		WebServiceEjecucionDTO preconditionWS = executePreviousWebService(service,
-				callWS.getDocumento(), modificador, documentMain, pIterador, callWS.getParametersInexecution());
+				callWS.getDocumento(), modificador, documentMain, pIterador,
+				getParametersWithHttp(callWS.getParametersInexecution() != null ? callWS.getParametersInexecution()
+						: callWS.getParametros()));
 		String extractionApiPrecondition = null;
 		if (preconditionWS != null) {
 			if (preconditionWS.getError() != null) {
@@ -261,23 +311,21 @@ public class WebServiceExecuteAPI {
 
 	private String getParametersWithHttp(String pParameters) {
 		// Cuando los parametros son muy grandes y estan con http
-		if (pParameters != null) {
-			Map<String, Object> mapParams = D3Utils.createMaptoString(pParameters);
-			for (Map.Entry<String, Object> entry : mapParams.entrySet()) {
-				if (entry.getValue() != null
-						&& entry.getValue().getClass().getName().compareTo("java.lang.String") == 0) {
-					if (entry.getValue().toString().startsWith("http")
-							&& entry.getValue().toString().endsWith(".txt")) {
-						try {
-							File file = File.createTempFile("PARAMETER_", ".txt");
-							FileUtils.copyURLToFile(new URI(entry.getValue().toString()).toURL(), file);
-							pParameters = pParameters.replace(entry.getValue().toString(),
-									FileUtils.readFileToString(file, Charset.defaultCharset()));
-						} catch (IOException e) {
-							pParameters.replaceAll(entry.getValue().toString(), e.getMessage());
-						} catch (URISyntaxException e) {
-							pParameters.replaceAll(entry.getValue().toString(), e.getMessage());
-						}
+		if (pParameters == null || (!pParameters.contains("http") && !pParameters.contains("https")))
+			return pParameters;
+		Map<String, Object> mapParams = D3Utils.createMaptoString(pParameters);
+		for (Map.Entry<String, Object> entry : mapParams.entrySet()) {
+			if (entry.getValue() != null && entry.getValue() instanceof String) {
+				String value = entry.getValue().toString();
+				if (value.startsWith("http") && value.endsWith(".txt")) {
+					try {
+						File file = File.createTempFile("PARAMETER_", ".txt");
+						FileUtils.copyURLToFile(new URI(value).toURL(), file);
+						pParameters = pParameters.replace(value, FileUtils.readFileToString(file, Charset.defaultCharset()));
+					} catch (IOException e) {
+						log.warn("No se pudieron descargar parametros desde {}: {}", value, e.getMessage());
+					} catch (URISyntaxException e) {
+						log.warn("URL de parametros invalida {}: {}", value, e.getMessage());
 					}
 				}
 			}
@@ -402,12 +450,9 @@ public class WebServiceExecuteAPI {
 		// informacion
 		if (urlWithParameters == null || urlWithParameters.isEmpty()) {
 			callWS.setFechaEjecucion(new Date());
-			// callWS.setEstado(SharedConstants.STATE_INACTIVE);
-			callWS.setParametros(null);
 			callWS.setError("NOT_URL");
-			callWS = webServiceEjecucionSvc.update(callWS);
-			callWS.setError(null);
 			callWS.setParametros("NOT_URL");
+			callWS = webServiceEjecucionSvc.update(callWS);
 			return callWS;
 		}
 
@@ -481,14 +526,16 @@ public class WebServiceExecuteAPI {
 			responseApi = "Extracciones\n\n" + callWS.getExtracciones() + "\n\n" + responseApi;
 		callWS.setSalida(uploadService.uploadFile(responseApi.getBytes(), "Salida.txt", "webservice", "private"));
 		callWS.setFechaEjecucion(new Date());
+		// Keep parameters for retry on failure; clear only on success.
+		if (callWS.getError() == null)
+			callWS.setParametros(null);
 		String extractionHelperToLong = null;
 		if (callWS.getExtracciones() != null && callWS.getExtracciones().length() > 4000) {
 			extractionHelperToLong = callWS.getExtracciones();
 			callWS.setExtracciones(uploadService.uploadFile(extractionHelperToLong.getBytes(), "Extraction.txt",
 					"webservice", "private"));
 		}
-		if (callWS.getError() == null)
-			callWS.setParametros(null);
+		// On failure keep parameters so the execution can be retried later.
 		callWS = webServiceEjecucionSvc.update(callWS);
 		callWS.setTextoRespuesta(responseApi);
 		if (extractionHelperToLong != null)

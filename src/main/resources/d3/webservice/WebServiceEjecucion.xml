@@ -24,6 +24,7 @@
 			,cwse_masivo as  masivo
 			,cwse_sincrona as  sincrona
 			,cwse_estado as estado
+			,cwse_ejecucionorigen as ejecucionOrigen
 		from webserviceejecucion_wsep a
 	</sql>
 
@@ -65,8 +66,14 @@
 			<if test="sincrona!=null">
 				and cwse_sincrona = #{sincrona}
 			</if>
+			<if test="ejecucionOrigen != null and ejecucionOrigen != ''">
+				and cwse_ejecucionorigen = #{ejecucionOrigen}
+			</if>
 			<if test="conError != null and conError">
 				and cwse_error is not null and cwse_error != ''
+			</if>
+			<if test="conError != null and !conError">
+				and (cwse_error is null or cwse_error = '')
 			</if>
 	</sql>
 
@@ -148,6 +155,9 @@
 		<if test="estado!=null">
 			,cwse_estado
 		</if>
+		<if test="ejecucionOrigen != null and ejecucionOrigen != ''">
+			,cwse_ejecucionorigen
+		</if>
 		) values (
 			#{llaveTabla}
 		<if test="servicio!=null">
@@ -192,6 +202,9 @@
 		<if test="estado!=null">
 			,#{estado}
 		</if>
+		<if test="ejecucionOrigen != null and ejecucionOrigen != ''">
+			,#{ejecucionOrigen}
+		</if>
 		)
 	</select>
 
@@ -211,7 +224,8 @@
 				cwse_error = #{error},
 				cwse_masivo = #{masivo},
 				cwse_sincrona = #{sincrona},
-				cwse_estado =#{estado}
+				cwse_estado =#{estado},
+				cwse_ejecucionorigen = #{ejecucionOrigen}
 		<include refid="whereWebServiceEjecucionPrimaryKeyFragment" />
 	</select>
 
@@ -234,11 +248,12 @@
 			,cwse_masivo as  masivo
 			,cwse_sincrona as  sincrona
 			,cwse_estado as estado
+			,cwse_ejecucionorigen as ejecucionOrigen
 		from webserviceejecucion_wsep a
-		where cwse_estado = 'A' 
+		where cwse_estado = 'A'
 			and dwse_fecha >= now() - interval '1200 minutes'
 			and dwse_fecha <![CDATA[ < ]]> now()
-			and dwse_fechaejecucion is null 
+			and dwse_fechaejecucion is null
 			and cwse_sincrona is not null
 		order by dwse_fecha
 		limit 20
