@@ -22,6 +22,7 @@ import d3.configuration.domain.PropiedadFilterDTO;
 import d3.configuration.domain.PropiedadValorDefinidoDTO;
 import d3.configuration.domain.PropiedadValorDefinidoFilterDTO;
 import d3.configuration.domain.RelacionInternaDTO;
+import d3.configuration.domain.TipoValidacionPropiedad;
 import d3.configuration.infrastructure.PropiedadMapper;
 import d3.document.application.field.Propiedades;
 import d3.document.domain.PedidoVentaCaracteristicaDTO;
@@ -364,17 +365,23 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 
 	private void validarValoresPermitidos(PropiedadValorDefinidoDTO valorDefinido, PropiedadDTO dto)
 			throws ServerException {
-		if (valorDefinido.getPropiedadBoolean() || valorDefinido.getValoresPermitidos()==null)
+		if (valorDefinido.getPropiedadBoolean())
 			return;
-		Map<String, String> opciones = ValoresPermitidosUtil.parsear(valorDefinido.getValoresPermitidos());
-		if (opciones.isEmpty())
+		TipoValidacionPropiedad tipo = ValoresPermitidosUtil.clasificar(valorDefinido.getValoresPermitidos());
+		if (tipo == TipoValidacionPropiedad.LIBRE || tipo.esInterna())
 			return;
 		String valor = D3Utils.cleanStartEndSpaces(dto.getValor());
 		if (valor == null || valor.isEmpty())
 			return;
-		if (!opciones.containsKey(valor))
-			throw new ServerException("Los valores permitidos no son correctos. Opciones permitidas: "
-					+ ValoresPermitidosUtil.describir(opciones));
+		if (tipo == TipoValidacionPropiedad.VALORES_PERMITIDOS) {
+			Map<String, String> opciones = ValoresPermitidosUtil.parsear(valorDefinido.getValoresPermitidos());
+			if (!opciones.containsKey(valor))
+				throw new ServerException("Los valores permitidos no son correctos. Opciones permitidas: "
+						+ ValoresPermitidosUtil.describir(opciones));
+		} else if (!ValoresPermitidosUtil.compilarRegex(valorDefinido.getValoresPermitidos()).matcher(valor).matches()) {
+			throw new ServerException("Los valores permitidos no son correctos. Formato requerido: "
+					+ ValoresPermitidosUtil.obtenerRegex(valorDefinido.getValoresPermitidos()));
+		}
 	}
 
 	private void aplicarEfectosPosteriores(PropiedadDTO dto) throws ServerException {

@@ -61,7 +61,7 @@ public class PropiedadValorDefinidoSvc extends BasicSvc<PropiedadValorDefinidoDT
 			dto.setOrigenCategoria(null);
 		if (dto.getValoresPermitidos() != null && dto.getValoresPermitidos().isEmpty())
 			dto.setValoresPermitidos(null);
-		ValoresPermitidosUtil.parsear(dto.getValoresPermitidos());
+		ValoresPermitidosUtil.clasificar(dto.getValoresPermitidos());
 		return dto;
 	}
 
