@@ -53,9 +53,8 @@ public class CallDocumentListWithFilters {
 			@Lazy RelacionInternaSvc relationService, @Lazy PropertyGetWithCacheService cacheService,
 			@Lazy PedidoVentaSvc pedidoVentaService,
 			@Lazy DocumentoPlantillaCaracteristicaSvc documentoPlantillaCaracteristicaService,
-			@Lazy PedidoVentaCaracteristicaSvc pedidoVentaCaracteristicaService, 
-			@Lazy CuentaSvc cuentaService, @Lazy PedidoVentaDineroSvc dineroService,
-			@Lazy ProcesoTransicionSvc transicionService) {
+			@Lazy PedidoVentaCaracteristicaSvc pedidoVentaCaracteristicaService, @Lazy CuentaSvc cuentaService,
+			@Lazy PedidoVentaDineroSvc dineroService, @Lazy ProcesoTransicionSvc transicionService) {
 		this.pedidoVentaMapper = pedidoVentaMapper;
 		this.propiedadService = propiedadService;
 		this.relationService = relationService;
@@ -735,14 +734,33 @@ public class CallDocumentListWithFilters {
 		return result;
 	}
 
-	public List<PedidoVentaDTO> listarExpedientesPertenecenCampo(String dto, String campoValor, boolean completo) throws ServerException {
+	public List<PedidoVentaDTO> listarExpedientesPertenecenCampo(String dto, String campoValor, boolean completo)
+			throws ServerException {
 		if (dto == null)
 			return null;
 		try {
-			if(completo) {
-				return listadoCompleto(pedidoVentaMapper.listarExpedientesPertenecenCampo(dto), campoValor);				
-			} 
-			return pedidoVentaMapper.listarExpedientesPertenecenCampo(dto);
+			if (completo) {
+				return listadoCompleto(pedidoVentaMapper.listarExpedientesPertenecenCampo(dto), campoValor);
+			}
+
+			List<PedidoVentaDTO> result = pedidoVentaMapper.listarExpedientesPertenecenCampo(dto);
+			// Esta seccion la extraje de listarcompleto, cuando son muchos expedientes se
+			// genera un ciclo super infirnito con las caracteristicas del render y solo
+			// necesito dinero
+			if (campoValor == null || campoValor.compareTo("0") == 0) {
+				List<PedidoVentaDineroDTO> dineroDocumentos = dineroService.listar2DocumentoVisible(result);
+				if (dineroDocumentos != null && !dineroDocumentos.isEmpty()) {
+					for (PedidoVentaDineroDTO iPedidoVentaDineroDTO : dineroDocumentos) {
+						for (PedidoVentaDTO iterador : result) {
+							if (iterador.getLlaveTabla().compareTo(iPedidoVentaDineroDTO.getDocumento()) == 0) {
+								iterador.setDinero(iPedidoVentaDineroDTO);
+								break;
+							}
+						}
+					}
+				}
+			}
+			return result;
 		} catch (ServerException ex) {
 			throw new ServerException(ex.getMessage());
 		} catch (Exception e) {
