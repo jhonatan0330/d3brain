@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -115,5 +116,19 @@ public class AuthenticationController {
 		return null;
 	}
 
+	@GetMapping(value = "/users/{userId}/authentications")
+	public List<UsuarioAutenticacionDTO> getUserAuthentications(@PathVariable("userId") String userId)
+			throws ServerException {
+		return usuarioAutenticacionService.listarAutenticacionesPorUsuario(userId);
+	}
+
+	@PatchMapping(value = "/users/{userId}/authentications/{authenticationId}/max-date")
+	public UsuarioAutenticacionDTO updateAuthenticationMaxDate(@PathVariable("userId") String userId,
+			@PathVariable("authenticationId") String authenticationId, @RequestBody UsuarioAutenticacionDTO request)
+			throws ServerException {
+		if (request == null)
+			throw new ServerException("El cuerpo de la solicitud se encuentra vacio");
+		return usuarioAutenticacionService.actualizarFechaMaxima(userId, authenticationId, request.getFechaMaxima());
+	}
 
 }

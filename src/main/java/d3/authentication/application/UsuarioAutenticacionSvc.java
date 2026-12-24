@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -347,7 +348,7 @@ public class UsuarioAutenticacionSvc extends BasicSvc<UsuarioAutenticacionDTO, U
 					diasVigencia = (millisVencimiento - System.currentTimeMillis()) / (24 * 3600000);
 
 				} catch (Exception e) {
-					reportarError(dto, "El formato de la fecha de licencia está incorrecto");
+					reportarError(dto, "El formato de la fecha de licencia esto incorrecto");
 				}
 
 				if (diasVigencia < 0)
@@ -413,6 +414,88 @@ public class UsuarioAutenticacionSvc extends BasicSvc<UsuarioAutenticacionDTO, U
 
 	public void dobleFactorAutenticacion(String pUser, String pCode, String pIP) throws ServerException {
 		authorizationService.validateToken(pUser, pCode, pIP);
+	}
+
+	public List<UsuarioAutenticacionDTO> listarAutenticacionesPorUsuario(String userId) throws ServerException {
+		if (userId == null || userId.trim().isEmpty())
+			throw new ServerException("La llave del usuario se encuentra vacia");
+		validarAccesoConsultaUsuario(userId);
+
+		UsuarioAutenticacionFilterDTO filter = new UsuarioAutenticacionFilterDTO();
+		filter.setUsuario(userId);
+		filter.setEstado(SharedConstants.STATE_ACTIVE);
+		List<UsuarioAutenticacionDTO> lista = listarConsulta(filter);
+		List<UsuarioAutenticacionDTO> respuesta = new ArrayList<>();
+		if (lista != null) {
+			for (UsuarioAutenticacionDTO item : lista) {
+				respuesta.add(sanitizarAutenticacion(item));
+			}
+		}
+		return respuesta;
+	}
+
+	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+	public UsuarioAutenticacionDTO actualizarFechaMaxima(String userId, String authenticationId, Date fechaMaxima)
+			throws ServerException {
+		if (userId == null || userId.trim().isEmpty())
+			throw new ServerException("La llave del usuario se encuentra vacia");
+		if (authenticationId == null || authenticationId.trim().isEmpty())
+			throw new ServerException("La llave de la autenticacion se encuentra vacia");
+		if (fechaMaxima == null)
+			throw new ServerException("La fecha maxima se encuentra vacia");
+		validarAdministrador();
+
+		UsuarioAutenticacionDTO bd = consultaXId(authenticationId);
+		if (bd == null)
+			throw new ServerException("No se encontro la autenticacion");
+		if (bd.getUsuario() == null || !bd.getUsuario().equals(userId))
+			throw new ServerException("La autenticacion no pertenece al usuario indicado");
+
+		bd.setFechaMaxima(fechaMaxima);
+		try {
+			usuarioAutenticacionMapper.actualizar(bd);
+		} catch (Exception e) {
+			throw new ServerException(e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+		}
+		return sanitizarAutenticacion(bd);
+	}
+
+	private void validarAccesoConsultaUsuario(String userId) throws ServerException {
+		String currentUser = SessionContext.getCurrentUser();
+		if (currentUser != null && currentUser.equals(userId))
+			return;
+		if (esAdministrador(currentUser))
+			return;
+		throw new ServerException("No tiene permisos para consultar las autenticaciones de este usuario");
+	}
+
+	private void validarAdministrador() throws ServerException {
+		String currentUser = SessionContext.getCurrentUser();
+		if (esAdministrador(currentUser))
+			return;
+		throw new ServerException("Solo un administrador puede modificar la fecha maxima de autenticacion");
+	}
+
+	private boolean esAdministrador(String userId) throws ServerException {
+		if (userId == null)
+			return false;
+		OrganizacionDTO principal = organizacionService.obtenerPrincipalPropiedades(userId);
+		PropiedadDTO adminProps = Propiedades.obtenerParametro(principal, Propiedades.APP_ADMIN);
+		if (adminProps == null )
+			return false;
+		return true;
+	}
+
+	private UsuarioAutenticacionDTO sanitizarAutenticacion(UsuarioAutenticacionDTO origen) {
+		UsuarioAutenticacionDTO dto = new UsuarioAutenticacionDTO();
+		if (origen == null)
+			return dto;
+		dto.setLlaveTabla(origen.getLlaveTabla());
+		dto.setEstado(origen.getEstado());
+		dto.setFechaCreacion(origen.getFechaCreacion());
+		dto.setFechaMaxima(origen.getFechaMaxima());
+		// No exponer: clave, claveAnterior, token, sesion, usuario, ip, autorizaciones, mensaje
+		return dto;
 	}
 
 }
