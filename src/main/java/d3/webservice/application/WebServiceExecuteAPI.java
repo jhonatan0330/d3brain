@@ -56,7 +56,6 @@ import d3.shared.domain.SharedConstants;
 import d3.upload.application.UploadSvc;
 import d3.webservice.domain.WebServiceDTO;
 import d3.webservice.domain.WebServiceEjecucionDTO;
-import d3.webservice.domain.WebServiceEjecucionFilterDTO;
 import io.netty.channel.ConnectTimeoutException;
 import io.netty.handler.timeout.ReadTimeoutException;
 import reactor.core.publisher.Mono;
@@ -144,9 +143,8 @@ public class WebServiceExecuteAPI {
 			throw new ServerException("No se encontro la ejecucion de API");
 		if (original.getError() == null || original.getError().trim().isEmpty())
 			throw new ServerException("Solo se pueden reenviar ejecuciones con error");
-		WebServiceEjecucionFilterDTO retryFilter = new WebServiceEjecucionFilterDTO();
-		retryFilter.setEjecucionOrigen(executionId);
-		if (webServiceEjecucionSvc.contarResultados(retryFilter) > 0)
+		// ejecucionOrigen guarda el id de la nueva ejecucion creada al reenviar; si ya tiene id no se puede reenviar.
+		if (original.getEjecucionOrigen() != null && !original.getEjecucionOrigen().trim().isEmpty())
 			throw new ServerException("Esta ejecucion ya fue reenviada");
 		if (original.getServicio() == null)
 			throw new ServerException("La ejecucion no tiene servicio asociado");
@@ -165,7 +163,6 @@ public class WebServiceExecuteAPI {
 		retry.setTransaccion(original.getTransaccion());
 		retry.setParametros(original.getParametros());
 		retry.setEstado(SharedConstants.STATE_ACTIVE);
-		retry.setEjecucionOrigen(original.getLlaveTabla());
 
 		if (!DocumentoTransaccionSvc.API_PREPARE_ASYNC.equals(original.getSincrona())) {
 			retry.setSincrona(original.getSincrona());
@@ -173,6 +170,8 @@ public class WebServiceExecuteAPI {
 		}
 
 		retry = webServiceEjecucionSvc.saveSimple(retry);
+		original.setEjecucionOrigen(retry.getLlaveTabla());
+		webServiceEjecucionSvc.update(original);
 
 		if (DocumentoTransaccionSvc.API_PREPARE_ASYNC.equals(original.getSincrona())) {
 			applyScheduleToExecute(retry);
@@ -181,6 +180,7 @@ public class WebServiceExecuteAPI {
 		}
 		return webServiceEjecucionSvc.consultaXId(retry.getLlaveTabla());
 	}
+
 
 	/**
 	 * Primero crea el objeto de ejecucion y posteriomente ejecuta el api, exite la
@@ -268,11 +268,12 @@ public class WebServiceExecuteAPI {
 				if (callWS.getSincrona() != null) {
 					callWS.setSincrona(null);
 				}
+				String preconditionError = preconditionWS.getError();
 				callWS.setFechaEjecucion(new Date());
-				callWS.setError(preconditionWS.getError());
+				callWS.setError("Falla API previo: " + (preconditionError != null ? preconditionError : "error desconocido"));
 				callWS.setParametersInexecution(getParametersWithHttp(callWS.getParametros()));
 				webServiceEjecucionSvc.update(callWS);
-				publishErrorMessage(service, preconditionWS, modificador);
+				publishErrorMessage(service, callWS, modificador);
 				log.info("[" + callWS.getDocumento() + "] Finalizando API (" + service.getNombre()
 						+ ") por error de API precondicion ");
 				return SharedConstants.ERROR;

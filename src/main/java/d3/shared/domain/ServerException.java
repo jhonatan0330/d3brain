@@ -13,7 +13,7 @@ public class ServerException extends Exception {
 
 	public ServerException(String message) {
 		super(prepareMessage(message, null));
-		//logger.log(Level.SEVERE, message, this);
+		logger.log(Level.SEVERE, message, this);
 	}
 
 	public ServerException(String message, String origen) {

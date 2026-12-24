@@ -48,38 +48,6 @@ public class ConsecutivoSvc extends BasicSvc<ConsecutivoDTO, ConsecutivoFilterDT
 		this.mapper = consecutivoMapper;
 	}
 
-	@Override
-	public ConsecutivoDTO activar(ConsecutivoDTO dto) throws ServerException {
-		return super.activar(dto);
-	}
-
-	@Override
-	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
-	public ConsecutivoDTO actualizar(ConsecutivoDTO dto) throws ServerException {
-		return super.actualizar(dto);
-	}
-
-	@Override
-	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
-	public ConsecutivoDTO inactivar(ConsecutivoDTO dto) throws ServerException {
-		return super.inactivar(dto);
-	}
-
-	@Override
-	public ConsecutivoDTO consultaUnica(ConsecutivoFilterDTO dto) throws ServerException {
-		return super.consultaUnica(dto);
-	}
-
-	@Override
-	public int contarResultados(ConsecutivoFilterDTO dto) throws ServerException {
-		return super.contarResultados(dto);
-	}
-
-	@Override
-	public List<ConsecutivoDTO> listarConsulta(ConsecutivoFilterDTO dto) throws ServerException {
-		return super.listarConsulta(dto);
-	}
-
 	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
 	public ConsecutivoDTO asignarConsecutivo(ConsecutivoDTO dto) throws ServerException {
 		if (dto.getLlaveTabla() == null)
@@ -125,11 +93,6 @@ public class ConsecutivoSvc extends BasicSvc<ConsecutivoDTO, ConsecutivoFilterDT
 		return consecutivoBD;
 	}
 
-	@Override
-	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
-	public ConsecutivoDTO guardar(ConsecutivoDTO dto) throws ServerException {
-		return super.guardar(dto);
-	}
 
 	@Transactional(value = "transactionManager", rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
 	public ConsecutivoDTO crear(String plantillaId) throws ServerException {

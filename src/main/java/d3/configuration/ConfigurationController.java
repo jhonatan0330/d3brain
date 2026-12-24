@@ -180,6 +180,7 @@ public class ConfigurationController {
 
 	@PostMapping("/consecutives/list")
 	public List<ConsecutivoDTO> listarConsecutivos(@RequestBody ConsecutivoFilterDTO filter) throws ServerException {
+		filter.setPadding(null);
 		return consecutivoService.listarConsulta(filter);
 	}
 
@@ -383,7 +384,7 @@ public class ConfigurationController {
 		if (filter.getFechaEjecucionMin() == null || filter.getFechaEjecucionMax() == null) {
 			throw new ServerException("Las fechas Desde y Hasta son obligatorias para consultar ejecuciones");
 		}
-
+		if (!filter.getConError()) filter.setConError(null);
 		return webServiceEjecucionService.listarConsulta(filter);
 	}
 
