@@ -32,6 +32,7 @@ import d3.report.domain.ReporteBaseDTO;
 import d3.report.domain.ReporteBaseFilterDTO;
 import d3.report.domain.ReporteEjecucionDTO;
 import d3.report.domain.ReporteEjecucionFilterDTO;
+import d3.report.infrastructure.ReportConnectionResolver;
 import d3.report.infrastructure.ReporteBaseMapper;
 import d3.shared.application.BasicSvc;
 import d3.shared.application.ProcessTemplate;
@@ -61,6 +62,7 @@ public class ReporteBaseSvc extends BasicSvc<ReporteBaseDTO, ReporteBaseFilterDT
 	private final MailSendMessageToAdminService mensajeToAdminService;
 	private final JasperReportCache cacheService;
 	private final ProcessTemplate processesTemplate;
+	private final ReportConnectionResolver reportConnectionResolver;
 
 	public ReporteBaseSvc(@Lazy ReporteBaseMapper reporteBaseMapper,
 			@Lazy PedidoVentaCaracteristicaSvc pedidoVentaCaracteristicaService,
@@ -68,7 +70,8 @@ public class ReporteBaseSvc extends BasicSvc<ReporteBaseDTO, ReporteBaseFilterDT
 			@Lazy PropertyGetWithCacheService cachePropertyService, @Lazy UsuarioSesionSvc autenticacionService,
 			@Lazy UsuarioSvc usuarioService, @Lazy ReporteEjecucionSvc ejecucionService, @Lazy UploadSvc uploadService,
 			@Lazy MailSendMessageToAdminService mensajeToAdminService, @Lazy JasperReportCache cacheService,
-			@Lazy ProcessTemplate processesTemplate, @Lazy DataSource dataSource) {
+			@Lazy ProcessTemplate processesTemplate, @Lazy DataSource dataSource,
+			@Lazy ReportConnectionResolver reportConnectionResolver) {
 		this.reporteBaseMapper = reporteBaseMapper;
 		this.pedidoVentaCaracteristicaService = pedidoVentaCaracteristicaService;
 		this.pedidoVentaService = pedidoVentaService;
@@ -82,6 +85,7 @@ public class ReporteBaseSvc extends BasicSvc<ReporteBaseDTO, ReporteBaseFilterDT
 		this.cacheService = cacheService;
 		this.processesTemplate = processesTemplate;
 		this.dataSource = dataSource;
+		this.reportConnectionResolver = reportConnectionResolver;
 	}
 
 	public static final String P_KEY = "P_KEY";
@@ -335,10 +339,11 @@ public class ReporteBaseSvc extends BasicSvc<ReporteBaseDTO, ReporteBaseFilterDT
 			String tipoReporte = (String) parametrosJasper.get("P_JASPERTIPO");
 			Object propiedadExcel = null;
 			// Seccion del reporte
-			if (Propiedades.obtenerParametro(reporte, Propiedades.CONNECTION_STRING_DB) != null) {
-				generadorReporte = new GeneradorReportes(
-						Propiedades.obtenerValor(reporte, Propiedades.CONNECTION_STRING_DB), cacheService,
-						reporte.getLlaveTabla(), processesTemplate);
+			String connectionString = Propiedades.obtenerValor(reporte, Propiedades.CONNECTION_STRING_DB);
+			if (connectionString != null && !connectionString.trim().isEmpty()) {
+				DataSource dataSourceExterno = reportConnectionResolver.obtenerDataSource(connectionString);
+				generadorReporte = new GeneradorReportes(dataSourceExterno, cacheService, reporte.getLlaveTabla(),
+						processesTemplate);
 			} else {
 				generadorReporte = new GeneradorReportes(dataSource.getConnection(), cacheService,
 						reporte.getLlaveTabla(), processesTemplate);
@@ -435,12 +440,12 @@ public class ReporteBaseSvc extends BasicSvc<ReporteBaseDTO, ReporteBaseFilterDT
 			} catch (Exception ex) {
 			}
 			try {
-				if (e.getMessage().startsWith("OOM ERROR"))
+				if (e.getMessage() != null && e.getMessage().startsWith("OOM ERROR"))
 					mensajeToAdminService.call("Error de memoria en reporte " + reporte.getNombre(),
 							ejecucion.getError());
 			} catch (Exception ex) {
 			}
-			throw new Exception(e.getMessage());
+			throw new Exception(e.getMessage() != null ? e.getMessage() : "Error generando el reporte", e);
 		} finally {
 			if (generadorReporte != null)
 				generadorReporte.closeConnection();

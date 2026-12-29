@@ -2,18 +2,23 @@ package d3.report.application;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javax.sql.DataSource;
 
 import d3.configuration.domain.PropiedadDTO;
 import d3.shared.application.ProcessTemplate;
-import d3.shared.domain.SharedConstants;
-
+import d3.shared.domain.ServerException;
 import net.sf.jasperreports.engine.JRParameter;
 
 public class GeneradorReportes {
+
+	private static final Logger LOGGER = Logger.getLogger(GeneradorReportes.class.getName());
 
 	private Connection conexion;
 	private JasperReportCache cache;
@@ -27,29 +32,25 @@ public class GeneradorReportes {
 	public GeneradorReportes(Connection conexionSource, JasperReportCache pCache, String pReportKey,
 			ProcessTemplate pProcessTemplate) throws Exception {
 		if (conexionSource == null)
-			throw new Exception("Llave conexion esta nula", null);
+			throw new ServerException("Conexion de base de datos del reporte nula", false);
 		conexion = conexionSource;
 		this.cache = pCache;
 		this.reportKey = pReportKey;
 		this.processTemplate = pProcessTemplate;
 	}
 
-	public GeneradorReportes(String dataSource, JasperReportCache pCache, String pReportKey,
+	public GeneradorReportes(DataSource dataSource, JasperReportCache pCache, String pReportKey,
 			ProcessTemplate pProcessTemplate) throws Exception {
-		String[] grupos = dataSource.split(SharedConstants.PUNTO_COMA_DOBLE);
-		String url = grupos[0];
-		String user = grupos[1];
-		String password = grupos[2];
+		if (dataSource == null)
+			throw new ServerException("DataSource de base de datos del reporte nulo", false);
 		this.cache = pCache;
 		this.reportKey = pReportKey;
 		this.processTemplate = pProcessTemplate;
 		try {
-			// Cargar el driver JDBC de SQL Server
-			Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-			conexion = DriverManager.getConnection(url, user, password);
-
-		} catch (Exception e) {
-			e.printStackTrace();
+			conexion = dataSource.getConnection();
+		} catch (SQLException e) {
+			throw new ServerException("No se pudo abrir conexion desde el DataSource del reporte (SQLState="
+					+ e.getSQLState() + ")", false);
 		}
 	}
 
@@ -121,7 +122,9 @@ public class GeneradorReportes {
 			if (conexion != null)
 				conexion.close();
 		} catch (Exception ex) {
-			ex.printStackTrace();
+			LOGGER.log(Level.WARNING, "No se pudo cerrar la conexion del reporte", ex);
+		} finally {
+			conexion = null;
 		}
 	}
 }

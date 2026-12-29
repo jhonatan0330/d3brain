@@ -469,6 +469,7 @@ public class DocumentoPlantillaSvc extends BasicSvc<DocumentoPlantillaDTO, Docum
 			throws ServerException {
 
 		String _user = SessionContext.getCurrentUserOrNull();
+		if(_user ==null) return null;
 		List<DocumentoPlantillaDTO> pTemplatesRol= listarPlantillaRol((pProfile != null));
 		
 		List<TemplateDTO> _resultTemplates = new ArrayList<TemplateDTO>();

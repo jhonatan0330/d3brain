@@ -117,18 +117,18 @@ public class AuthenticationController {
 	}
 
 	@GetMapping(value = "/users/{userId}/authentications")
-	public List<UsuarioAutenticacionDTO> getUserAuthentications(@PathVariable("userId") String userId)
+	public List<UsuarioAutenticacionDTO> getUserAuthentications(@PathVariable("userId") String pUserId)
 			throws ServerException {
-		return usuarioAutenticacionService.listarAutenticacionesPorUsuario(userId);
+		return usuarioAutenticacionService.listarAutenticacionesPorUsuario(pUserId);
 	}
 
 	@PatchMapping(value = "/users/{userId}/authentications/{authenticationId}/max-date")
-	public UsuarioAutenticacionDTO updateAuthenticationMaxDate(@PathVariable("userId") String userId,
-			@PathVariable("authenticationId") String authenticationId, @RequestBody UsuarioAutenticacionDTO request)
+	public UsuarioAutenticacionDTO updateAuthenticationMaxDate(@PathVariable("userId") String pUserId,
+			@PathVariable("authenticationId") String pAuthenticationId, @RequestBody UsuarioAutenticacionDTO request)
 			throws ServerException {
 		if (request == null)
 			throw new ServerException("El cuerpo de la solicitud se encuentra vacio");
-		return usuarioAutenticacionService.actualizarFechaMaxima(userId, authenticationId, request.getFechaMaxima());
+		return usuarioAutenticacionService.actualizarFechaMaxima(pUserId, pAuthenticationId, request.getFechaMaxima());
 	}
 
 }

@@ -1384,22 +1384,8 @@ public class PropiedadSvc extends BasicSvc<PropiedadDTO, PropiedadFilterDTO> {
 			throw new ServerException("El lenguaje del reporte debe ser java.");
 		int imageCount = StringUtils.countMatches(dto.getValor(), "<image ");
 		if (imageCount != 0) {
-			if (StringUtils.countMatches(dto.getValor(), "onErrorType=\"Blank\"") < imageCount)
-				throw new ServerException(
-						"Todas las imagenes del reporte deben tener la propiedad On Error Type con valor = Blank.");
 			if (StringUtils.countMatches(dto.getValor(), "imageExpression><![CDATA[$") + StringUtils
 					.countMatches(dto.getValor(), "imageExpression><![CDATA[new ByteArrayInputStream") < imageCount) {
-				/*
-				 * ReporteBaseDTO report = reporteService.consultaXId(dto.getCampo()); if
-				 * (report.getVariables() != null &&
-				 * report.getVariables().toUpperCase().contains("HTML")) { if
-				 * (StringUtils.countMatches(dto.getValor(), "isLazy=\"true\"") < imageCount)
-				 * throw new ServerException(
-				 * "Todas las imagenes de un reporte deben tener la propiedad isLazy con valor = true."
-				 * ); } else { // throw new ServerException( // "Todas las imagenes del reporte
-				 * deben instanciarse como una propiedad REPORTE // IMAGEN en el reporte " // +
-				 * report.getNombre() + " de la plantilla " + report.getPlantillaNombre()); }
-				 */
 			}
 		}
 		reportCacheService.clearCache();
